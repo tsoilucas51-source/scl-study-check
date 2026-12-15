@@ -1,0 +1,3681 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>📚 SCL study check</title>
+<style>
+  :root {
+    --bg: #f5f7fb;
+    --card: #ffffff;
+    --primary: #1e40af;
+    --primary-light: #3b82f6;
+    --accent: #059669;
+    --text: #1f2937;
+    --muted: #6b7280;
+    --border: #e5e7eb;
+    --shadow: 0 4px 12px rgba(0,0,0,0.08);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang HK", "Microsoft JhengHei", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+  }
+  header {
+    background: linear-gradient(135deg, #1e3a8a, #3b82f6);
+    color: white;
+    padding: 1.5rem 1.25rem;
+    text-align: center;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.15);
+  }
+  header h1 { margin: 0; font-size: 1.6rem; }
+  header .subtitle { opacity: 0.9; font-size: 0.95rem; margin-top: 0.25rem; }
+  .countdown {
+    margin-top: 0.75rem;
+    font-size: 1.1rem;
+    font-weight: 600;
+  }
+  .countdown .cd-num {
+    display: inline-block;
+    background: #fde047;
+    color: #111827;
+    font-size: 1.55rem;
+    font-weight: 800;
+    line-height: 1.25;
+    padding: 0 0.5rem;
+    margin: 0 0.1rem;
+    border-radius: 8px;
+  }
+  nav {
+    background: white;
+    padding: 0.75rem 1rem;
+    display: flex;
+    gap: 0.5rem;
+    overflow-x: auto;
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 88px;
+    z-index: 9;
+  }
+  nav button {
+    background: #f1f5f9;
+    border: none;
+    padding: 0.5rem 1rem;
+    border-radius: 999px;
+    cursor: pointer;
+    font-weight: 500;
+    white-space: nowrap;
+  }
+  nav button.active {
+    background: var(--primary);
+    color: white;
+  }
+  main {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 1.25rem;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 1rem;
+  }
+  .card {
+    background: var(--card);
+    border-radius: 16px;
+    padding: 1.25rem;
+    box-shadow: var(--shadow);
+    cursor: pointer;
+    transition: transform 0.15s, box-shadow 0.15s;
+    border: 1px solid transparent;
+  }
+  .card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 20px rgba(0,0,0,0.12);
+  }
+  .card h3 { margin: 0 0 0.35rem; font-size: 1.15rem; color: var(--primary); }
+  .time-badge {
+    display: inline-block;
+    background: #eff6ff;
+    color: #1e40af;
+    font-size: 0.8rem;
+    font-weight: 600;
+    padding: 0.2rem 0.6rem;
+    border-radius: 6px;
+    margin-bottom: 0.4rem;
+  }
+  .date { 
+    color: #1f2937; 
+    font-size: 1.15rem; 
+    font-weight: 700; 
+    margin-bottom: 0.75rem;
+    background: #fef9c3;
+    display: inline-block;
+    padding: 0.25rem 0.7rem;
+    border-radius: 8px;
+  }
+  .topic.status-ok { background: #ecfdf5; border-left: 4px solid #10b981; padding-left: 0.75rem; margin-left: -0.75rem; border-radius: 8px; }
+  .topic.status-mid { background: #fffbeb; border-left: 4px solid #f59e0b; padding-left: 0.75rem; margin-left: -0.75rem; border-radius: 8px; }
+  .topic.status-no { background: #fef2f2; border-left: 4px solid #ef4444; padding-left: 0.75rem; margin-left: -0.75rem; border-radius: 8px; }
+  .progress-bar {
+    height: 8px;
+    background: #e5e7eb;
+    border-radius: 4px;
+    overflow: hidden;
+    margin-bottom: 0.5rem;
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #10b981, #059669);
+    width: 0%;
+    transition: width 0.3s;
+  }
+  .progress-text { font-size: 0.85rem; color: var(--muted); }
+  /* Modal / Detail */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.5);
+    z-index: 100;
+    align-items: flex-end;
+    justify-content: center;
+  }
+  .modal-overlay.show { display: flex; }
+  .modal {
+    background: white;
+    width: 100%;
+    max-width: 700px;
+    max-height: 90vh;
+    border-radius: 20px 20px 0 0;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    animation: slideUp 0.25s ease;
+  }
+  @keyframes slideUp {
+    from { transform: translateY(100%); }
+    to { transform: translateY(0); }
+  }
+  .modal-header {
+    padding: 1.25rem 1.5rem;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .modal-header h2 { margin: 0; font-size: 1.3rem; }
+  .close-btn {
+    background: none;
+    border: none;
+    font-size: 1.5rem;
+    cursor: pointer;
+    color: var(--muted);
+  }
+  .modal-body {
+    padding: 1.25rem 1.5rem;
+    overflow-y: auto;
+    flex: 1;
+  }
+  .topic {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    padding: 0.75rem 0;
+    border-bottom: 1px solid #f3f4f6;
+  }
+  .topic input[type="checkbox"] {
+    width: 20px;
+    height: 20px;
+    margin-top: 2px;
+    accent-color: var(--accent);
+  }
+  .topic label {
+    flex: 1;
+    cursor: pointer;
+  }
+  .topic .sub { font-size: 0.8rem; color: var(--muted); }
+  .status-btn {
+    border: 1px solid #e5e7eb;
+    background: #f9fafb;
+    border-radius: 8px;
+    width: 36px;
+    height: 36px;
+    font-size: 1.1rem;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .status-btn.active {
+    background: #dbeafe;
+    border-color: #3b82f6;
+    transform: scale(1.05);
+  }
+  .status-btn:hover { background: #f3f4f6; }
+  .timetable-item {
+    background: white;
+    border-radius: 12px;
+    padding: 1rem;
+    margin-bottom: 0.75rem;
+    box-shadow: var(--shadow);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .timetable-date { font-weight: 600; color: var(--primary); min-width: 110px; }
+  .section-title { margin: 1.5rem 0 0.75rem; font-size: 1.1rem; color: #374151; }
+  .core-badge, .elective-badge {
+    display: inline-block;
+    font-size: 0.7rem;
+    padding: 0.15rem 0.5rem;
+    border-radius: 999px;
+    margin-left: 0.5rem;
+    font-weight: 500;
+  }
+  .core-badge { background: #dbeafe; color: #1e40af; }
+  .elective-badge { background: #d1fae5; color: #065f46; }
+  footer {
+    text-align: center;
+    padding: 2rem 1rem;
+    color: var(--muted);
+    font-size: 0.85rem;
+  }
+  @media (min-width: 768px) {
+    .modal { border-radius: 16px; margin: auto; max-height: 80vh; }
+    .modal-overlay { align-items: center; }
+    nav { top: 92px; justify-content: center; }
+  }
+  .topic-text { flex: 1; min-width: 0; }
+  @media (max-width: 640px) {
+    .topic { flex-wrap: wrap; row-gap: 0.5rem; }
+    .topic > div:first-child:not([style*="display:flex"]) { flex: 1 1 100%; min-width: 0; }
+    .topic > div[style*="display:flex"] { flex: 1 1 100%; justify-content: space-between; }
+    .status-btn { width: 42px; height: 40px; }
+    .modal-body { padding: 1rem; }
+  }
+  /* Round 3: 手機科目卡更緊湊 */
+  @media (max-width: 640px) {
+    header { position: sticky; top: 0; padding: 0.45rem 0.8rem 0.45rem; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; column-gap: 0.6rem; row-gap: 0.1rem; }
+    header h1 { font-size: 1.15rem; }
+    header .subtitle { display: none; }
+    header .countdown { margin-top: 0; font-size: 0.95rem; }
+    header .countdown .cd-num { font-size: 1.2rem; }
+    header #totalTime { margin-top: 0 !important; font-size: 0.82rem !important; width: 100%; }
+    nav { top: 0; padding: 0.5rem 1rem; }
+    main { padding: 0.4rem 0.85rem 1rem; }
+    .grid { gap: 0.65rem; }
+    #main > .grid > .card { padding: 0.8rem 0.95rem; border-radius: 14px; }
+    #main > .grid > .card .time-badge { margin-bottom: 0.25rem; }
+    #main > .grid > .card h3 { margin-bottom: 0.3rem; font-size: 1.08rem; }
+    #main > .grid > .card .date { font-size: 1.02rem; margin-bottom: 0.4rem; padding: 0.15rem 0.6rem; }
+    #main > .grid > .card .progress-bar { margin-bottom: 0.3rem; }
+    .section-title { margin: 0.85rem 0 0.5rem; }
+  }
+  /* Round 3: 課題篩選 */
+  .topic-filters { display: flex; gap: 0.35rem; overflow-x: auto; margin: 0.25rem 0 0.6rem; padding-bottom: 0.15rem; scrollbar-width: none; }
+  .topic-filters::-webkit-scrollbar { display: none; }
+  .topic-filters button { border: 1px solid #e5e7eb; background: #fff; border-radius: 999px; padding: 0.3rem 0.7rem; font-size: 0.85rem; white-space: nowrap; cursor: pointer; color: #374151; }
+  .topic-filters button.active { background: #1e40af; border-color: #1e40af; color: #fff; }
+  .filter-empty { text-align: center; color: #6b7280; padding: 1.2rem 0; font-size: 0.9rem; }
+  /* Round 3: 備份 */
+  .backup-box { background: #fff; border-radius: 14px; padding: 0.9rem 1rem; box-shadow: var(--shadow); font-size: 0.88rem; color: #4b5563; }
+  .backup-box p { margin: 0 0 0.7rem; }
+  .backup-actions { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+  .backup-actions button { border: none; border-radius: 10px; padding: 0.5rem 0.85rem; font-weight: 600; cursor: pointer; background: #1e40af; color: #fff; }
+  .backup-actions button.secondary { background: #e0e7ff; color: #1e3a8a; }
+  .backup-text { width: 100%; min-height: 80px; margin-top: 0.6rem; font-size: 0.75rem; border: 1px solid #e5e7eb; border-radius: 8px; padding: 0.5rem; }
+  /* Round 4: 撳嘅位置大啲 */
+  .close-btn { min-width: 44px; min-height: 44px; border-radius: 10px; }
+  nav button { min-height: 40px; }
+  .topic-filters button { min-height: 38px; }
+  #modalBody button[onclick^="open"], #modalBody button[onclick^="closeModal"] { min-height: 40px; padding: 0.45rem 0.9rem !important; }
+  button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 3px solid #93c5fd; outline-offset: 2px; }
+  /* Round 4: 麵包屑 */
+  .crumbs { display: flex; flex-wrap: wrap; align-items: center; gap: 0.15rem; font-size: 0.84rem; margin: -0.2rem 0 0.6rem; }
+  .crumbs button { background: none; border: none; color: #1e40af; padding: 0.35rem 0.2rem; cursor: pointer; min-height: 36px; }
+  .crumbs .crumb-current { color: #6b7280; padding: 0.35rem 0.2rem; }
+  .crumbs .crumb-sep { color: #9ca3af; }
+  /* Round 4: 搜尋 */
+  .topic-search { width: 100%; border: 1px solid #e5e7eb; border-radius: 10px; padding: 0.5rem 0.75rem; font-size: 16px; margin: 0 0 0.6rem; background: #fff; }
+  /* Round 5: 彈窗頂部收緊 */
+  .crumbs { align-items: center; margin: -0.3rem 0 0.45rem; }
+  .crumbs button { min-height: 40px; padding: 0.35rem 0.3rem; }
+  .crumbs .crumb-home { min-width: 64px; font-weight: 600; padding-left: 0.45rem; padding-right: 0.45rem; }
+    /* 麵包屑唔應該套用分頁列 nav 嘅 sticky／置中樣式（修正桌面版麵包屑疊住內容） */
+  .crumbs { position: static; top: auto; background: none; padding: 0; border-bottom: none; justify-content: flex-start; }
+.crumbs .crumb-back { background: #eff6ff; color: #1e40af; border-radius: 10px; font-weight: 600; padding: 0.35rem 0.7rem !important; margin-right: 0.35rem; min-height: 40px; }
+  .modal-body .info-box-compact, .modal-body div[style*="background:#f8fafc"] { }
+  @media (max-width: 640px) {
+    .modal-header { padding: 0.6rem 1rem; }
+    .modal-header h2 { font-size: 1.12rem; }
+    .modal-body { padding: 0.75rem 1rem 1.5rem; }
+    .modal-body div[style*="background:#f8fafc"] { padding: 0.5rem 0.7rem !important; margin-bottom: 0.6rem !important; font-size: 0.9rem; }
+    .modal-body div[style*="margin-bottom:1rem;"]:empty { display: none; }
+    .topic-filters { margin-bottom: 0.4rem; }
+    .topic-search { margin-bottom: 0.4rem; padding: 0.42rem 0.7rem; }
+  }
+  /* Round 5: 時間表 */
+  .timetable-item { cursor: pointer; width: 100%; border: none; text-align: left; font: inherit; color: inherit; }
+  .timetable-item:active { background: #f8fafc; }
+  .tt-right { display: flex; flex-direction: column; align-items: flex-end; gap: 0.3rem; flex: none; }
+  .tt-cd { background: #fef08a; color: #111827; font-weight: 700; font-size: 0.85rem; padding: 0.1rem 0.5rem; border-radius: 6px; white-space: nowrap; }
+  .tt-progress { font-size: 0.75rem; color: #6b7280; white-space: nowrap; }
+  @media (max-width: 640px) { .status-hint { display: none; } }
+  /* Round 6: 課題頁資料框收成一行 */
+  .modal-body div.info-slim[style] { background: none !important; padding: 0.1rem 0 !important; margin: 0 0 0.3rem !important; font-size: 0.9rem; }
+  .modal-body .info-slim br { display: none; }
+  .modal-body .info-slim > span:not(.status-hint) { font-size: 0.8rem; }
+  /* Round 6: 手機主頁科目卡更矮 */
+  @media (max-width: 640px) {
+    #main > .grid > .card.subject-card { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 0.5rem; padding: 0.65rem 0.9rem; }
+    #main > .grid > .card.subject-card .time-badge { grid-column: 1 / -1; justify-self: start; margin-bottom: 0.2rem; font-size: 0.74rem; padding: 0.12rem 0.5rem; }
+    #main > .grid > .card.subject-card h3 { grid-column: 1 / -1; margin-bottom: 0.25rem; }
+    #main > .grid > .card.subject-card .date { grid-column: 1; justify-self: start; max-width: 100%; margin-bottom: 0.35rem; font-size: 0.92rem; padding: 0.12rem 0.5rem; }
+    #main > .grid > .card.subject-card [data-subject-time] { grid-column: 2; grid-row: 3; margin-bottom: 0.35rem !important; font-size: 0.8rem !important; white-space: nowrap; }
+    #main > .grid > .card.subject-card .progress-bar { grid-column: 1 / -1; }
+    #main > .grid > .card.subject-card .progress-text { grid-column: 1 / -1; font-size: 0.8rem; }
+  }
+  /* Round 6: 總覽 */
+  .ov-counts { display: flex; flex-wrap: wrap; gap: 0.3rem 0.45rem; justify-content: center; margin-top: 0.7rem; font-size: 0.85rem; }
+  .ov-counts span, .ov-mini span { border-radius: 999px; padding: 0.1rem 0.5rem; white-space: nowrap; }
+  .ov-ok { background: #ecfdf5; color: #065f46; }
+  .ov-mid { background: #fffbeb; color: #92400e; }
+  .ov-no { background: #fef2f2; color: #991b1b; }
+  .ov-none { background: #f3f4f6; color: #4b5563; }
+  .ov-mini { display: flex; flex-wrap: wrap; gap: 0.25rem 0.35rem; margin-top: 0.4rem; font-size: 0.8rem; }
+  .ov-meta { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.2rem 0.6rem; margin-top: 0.4rem; font-size: 0.8rem; color: #6b7280; }
+  .ov-meta .ov-cd { background: #fef08a; color: #111827; font-weight: 700; border-radius: 6px; padding: 0 0.4rem; }
+  #main .ov-card h3 { margin-bottom: 0.4rem; }
+  /* Round 7: 倒數徽章唔好拆開「日」；太窄時成個倒數一齊換行 */
+  .cd-keep { white-space: nowrap; }
+  @media (max-width: 420px) {
+    /* 窄手機：日期倒數徽章用足全闊，總溫習時間放下一行，避免徽章變兩行 */
+    #main > .grid > .card.subject-card .date { grid-column: 1 / -1; }
+    #main > .grid > .card.subject-card [data-subject-time] { grid-column: 1 / -1; grid-row: auto; justify-self: start; margin-bottom: 0.3rem !important; }
+  }
+  /* Round 8: 手機搜尋收埋喺篩選行 */
+  .search-toggle { display: none; }
+  @media (max-width: 640px) {
+    .topic-filters .search-toggle { display: inline-flex; align-items: center; justify-content: center; margin-left: auto; flex: none; min-width: 40px; min-height: 38px; padding: 0.2rem 0.5rem; }
+    .topic-filters .search-toggle.active { background: #dbeafe; border-color: #93c5fd; }
+    .topic-search { display: none; }
+    .topic-search.search-open { display: block; }
+    /* Round 8: 英文考試時間喺手機盡量一行 */
+    #main > .grid > .card.subject-card .time-badge br { display: none; }
+    #main > .grid > .card.subject-card .time-badge { white-space: nowrap; }
+  }
+  @media (max-width: 420px) {
+    #main > .grid > .card.subject-card .time-badge { font-size: 0.68rem; padding-left: 0.4rem; padding-right: 0.4rem; }
+  }
+  @media (max-width: 400px) {
+    /* 窄手機：篩選掣收窄，等 🔍 搜尋掣唔會被推出畫面 */
+    .topic-filters { gap: 0.25rem; }
+    .topic-filters button[data-filter] { padding-left: 0.45rem; padding-right: 0.45rem; font-size: 0.8rem; }
+  }
+  @media (max-width: 400px) {
+    /* 窄手機：麵包屑收窄，避免 A1/A2 跌落第二行 */
+    .crumbs { font-size: 0.78rem; gap: 0.05rem; }
+    .crumbs button { padding-left: 0.15rem; padding-right: 0.15rem; }
+    .crumbs .crumb-home { min-width: 56px; padding-left: 0.25rem; padding-right: 0.25rem; }
+    .crumbs .crumb-back { padding: 0.35rem 0.5rem !important; margin-right: 0.2rem; }
+    .crumbs .crumb-current, .crumbs .crumb-sep { padding-left: 0.1rem; padding-right: 0.1rem; }
+  }
+  /* 好友功能：帳戶、登入、好友（全部只儲存喺呢部機） */
+  .fr-card { background: #fff; border-radius: 14px; padding: 0.9rem 1rem; box-shadow: var(--shadow); margin-bottom: 0.9rem; }
+  .fr-card h3 { margin: 0 0 0.5rem; font-size: 1.05rem; color: var(--primary); }
+  .fr-note { background: #fffbeb; color: #92400e; border-radius: 10px; padding: 0.6rem 0.8rem; font-size: 0.85rem; margin-bottom: 0.9rem; }
+  .fr-who { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem; }
+  .fr-who strong { font-size: 1.05rem; overflow-wrap: anywhere; }
+  .fr-row { display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center; }
+  .fr-input { flex: 1 1 140px; min-width: 0; border: 1px solid #e5e7eb; border-radius: 10px; padding: 0.55rem 0.75rem; font-size: 16px; background: #fff; }
+  .fr-field { display: block; margin-bottom: 0.6rem; font-size: 0.88rem; color: #374151; }
+  .fr-field input { display: block; width: 100%; margin-top: 0.2rem; }
+  .fr-btn { border: none; border-radius: 10px; padding: 0.55rem 0.9rem; font-weight: 600; cursor: pointer; background: #1e40af; color: #fff; min-height: 42px; font-size: 0.95rem; }
+  .fr-btn.secondary { background: #e0e7ff; color: #1e3a8a; }
+  .fr-btn.danger { background: #fee2e2; color: #991b1b; }
+  .fr-btn.small { min-height: 38px; padding: 0.35rem 0.7rem; font-size: 0.88rem; }
+  .fr-msg { margin-top: 0.5rem; font-size: 0.88rem; }
+  .fr-msg:empty { display: none; }
+  .fr-msg.err { color: #b91c1c; }
+  .fr-msg.ok { color: #047857; }
+  .fr-tabs { display: flex; gap: 0.4rem; margin-bottom: 0.7rem; }
+  .fr-tabs button { flex: 1; border: 1px solid #e5e7eb; background: #f8fafc; border-radius: 10px; padding: 0.45rem; font-weight: 600; cursor: pointer; min-height: 40px; color: #374151; }
+  .fr-tabs button.active { background: #1e40af; border-color: #1e40af; color: #fff; }
+  .fr-text { width: 100%; min-height: 80px; margin-top: 0.5rem; font-size: 0.75rem; border: 1px solid #e5e7eb; border-radius: 8px; padding: 0.5rem; }
+  .fr-item { display: flex; align-items: center; gap: 0.5rem; padding: 0.6rem 0; border-top: 1px solid #f1f5f9; }
+  .fr-card h3 + .fr-item, .fr-card h3 + .fr-empty { border-top: none; }
+  .fr-item .fr-info { flex: 1; min-width: 0; cursor: pointer; }
+  .fr-item .fr-name { font-weight: 600; overflow-wrap: anywhere; }
+  .fr-item .fr-sub { font-size: 0.8rem; color: #6b7280; }
+  .fr-tag { display: inline-block; font-size: 0.72rem; border-radius: 999px; padding: 0 0.45rem; background: #dbeafe; color: #1e40af; margin-left: 0.3rem; vertical-align: middle; font-weight: 600; }
+  .fr-tag.snap { background: #fef3c7; color: #92400e; }
+  .fr-ro { background: #ecfdf5; color: #065f46; border-radius: 10px; padding: 0.5rem 0.8rem; font-size: 0.85rem; margin-bottom: 0.8rem; }
+  .fr-subject { cursor: default; }
+  .fr-subject:hover { transform: none; box-shadow: var(--shadow); }
+  .fr-topics { margin-top: 0.5rem; }
+  .fr-topics summary { cursor: pointer; color: #1e40af; font-size: 0.85rem; padding: 0.2rem 0; }
+  .fr-topic { display: flex; justify-content: space-between; gap: 0.5rem; padding: 0.3rem 0; border-top: 1px dashed #f1f5f9; font-size: 0.86rem; }
+  .fr-topic .fr-st { white-space: nowrap; color: #6b7280; font-size: 0.8rem; }
+  .fr-empty { color: #6b7280; font-size: 0.9rem; padding: 0.3rem 0; }
+  nav { scrollbar-width: none; }
+  nav::-webkit-scrollbar { display: none; }
+  @media (max-width: 640px) {
+    /* 多咗「好友」分頁：手機收窄分頁掣，等四個分頁一行放得落 */
+    nav { gap: 0.35rem; padding-left: 0.6rem; padding-right: 0.6rem; }
+    nav button { padding: 0.45rem 0.7rem; font-size: 0.9rem; }
+  }
+  @media (max-width: 380px) {
+    nav button { padding: 0.45rem 0.55rem; font-size: 0.86rem; }
+  }
+  /* 已登入：好友分頁加一個小綠點 */
+  nav button.fr-logged::after { content: ""; display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: #10b981; margin-left: 0.3rem; vertical-align: middle; }
+  nav button.fr-logged.active::after { background: #6ee7b7; }
+
+  /* 好友溫習：好友頁入面，將自己同好友嘅進度同溫習時間排埋一齊（只讀，只計呢部機儲存嘅人） */
+  .sb-entry { display: flex; align-items: center; gap: 0.7rem; width: 100%; border: none; border-radius: 14px; padding: 0.8rem 1rem; margin-bottom: 0.9rem; background: linear-gradient(135deg, #fbbf24, #f59e0b); color: #422006; cursor: pointer; box-shadow: var(--shadow); text-align: left; min-height: 56px; font: inherit; }
+  .sb-entry .sb-ic { font-size: 1.7rem; line-height: 1; }
+  .sb-entry .sb-txt { flex: 1; min-width: 0; }
+  .sb-entry .sb-t { display: block; font-weight: 700; font-size: 1.05rem; }
+  .sb-entry .sb-d { display: block; font-size: 0.8rem; opacity: 0.85; margin-top: 0.1rem; }
+  .sb-entry .sb-arrow { font-size: 1.3rem; font-weight: 700; }
+  .sb-stage { background: linear-gradient(180deg, #1e3a8a, #1e40af 70%, #1d4ed8); border-radius: 16px; padding: 1rem 0.5rem 0; margin-bottom: 0.9rem; box-shadow: var(--shadow); overflow: hidden; }
+  .sb-podium { display: flex; align-items: flex-end; justify-content: center; gap: 0.4rem; max-width: 560px; margin: 0 auto; }
+  .sb-pod { flex: 1 1 0; min-width: 0; max-width: 180px; display: flex; flex-direction: column; align-items: center; text-align: center; color: #fff; border-radius: 12px 12px 0 0; padding-top: 0.2rem; }
+  .sb-pod.sb-click { cursor: pointer; }
+  .sb-pod-top { display: flex; flex-direction: column; align-items: center; width: 100%; min-width: 0; padding: 0 0.2rem 0.45rem; }
+  .sb-pod-medal { font-size: 1.9rem; line-height: 1.15; filter: drop-shadow(0 2px 2px rgba(0,0,0,0.25)); }
+  .sb-pod.p1 .sb-pod-medal { font-size: 2.5rem; }
+  .sb-pod-name { font-weight: 700; font-size: 0.86rem; line-height: 1.3; overflow-wrap: anywhere; word-break: break-word; width: 100%; margin-top: 0.15rem; }
+  .sb-pod-tags { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.2rem; margin-top: 0.2rem; }
+  .sb-pod-tags:empty { display: none; }
+  .sb-pod-tags .sb-tag-me, .sb-pod-tags .fr-tag { margin-left: 0; }
+  .sb-pod-pct { font-weight: 800; font-size: 1.2rem; margin-top: 0.15rem; }
+  .sb-pod.p1 .sb-pod-pct { font-size: 1.4rem; color: #fde68a; }
+  .sb-pod-sub { font-size: 0.74rem; line-height: 1.35; opacity: 0.92; }
+  .sb-pod-sub span { display: block; white-space: nowrap; }
+  .sb-pod-block { width: 100%; display: flex; align-items: flex-start; justify-content: center; padding-top: 0.3rem; font-weight: 800; font-size: 1.5rem; border-radius: 10px 10px 0 0; box-shadow: inset 0 3px 0 rgba(255,255,255,0.45); }
+  .sb-pod.p1 .sb-pod-block { height: 96px; background: linear-gradient(180deg, #fde047, #eab308); color: #713f12; }
+  .sb-pod.p2 .sb-pod-block { height: 70px; background: linear-gradient(180deg, #f1f5f9, #cbd5e1); color: #334155; }
+  .sb-pod.p3 .sb-pod-block { height: 52px; background: linear-gradient(180deg, #fdba74, #c2703a); color: #431407; }
+  .sb-pod.sb-me { background: rgba(255,255,255,0.12); box-shadow: inset 0 0 0 2px rgba(191,219,254,0.9); }
+  .sb-tag-me { display: inline-block; font-size: 0.72rem; border-radius: 999px; padding: 0 0.45rem; background: #1e40af; color: #fff; margin-left: 0.3rem; vertical-align: middle; font-weight: 700; }
+  .sb-head { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 0.2rem 0.6rem; padding: 0 0.55rem 0.4rem; border-bottom: 1px solid #f1f5f9; font-size: 0.76rem; color: #6b7280; }
+  .sb-row { display: flex; align-items: center; gap: 0.5rem; padding: 0.65rem 0.55rem; border-top: 1px solid #f8fafc; border-radius: 10px; min-width: 0; }
+  .sb-head + .sb-row { border-top: none; }
+  .sb-row.sb-click { cursor: pointer; }
+  .sb-row.sb-me { background: #eff6ff; box-shadow: inset 0 0 0 2px #93c5fd; margin: 0.15rem 0; }
+  .sb-rank { flex: 0 0 2.3rem; text-align: center; font-weight: 700; color: #374151; line-height: 1.1; }
+  .sb-rank .sb-medal { display: block; font-size: 1.35rem; }
+  .sb-rank .sb-no { display: block; font-size: 0.72rem; color: #6b7280; font-weight: 600; }
+  .sb-main { flex: 1 1 0; min-width: 0; }
+  .sb-name { font-weight: 600; overflow-wrap: anywhere; word-break: break-word; line-height: 1.35; }
+  .sb-sub { display: flex; flex-wrap: wrap; gap: 0.1rem 0.7rem; font-size: 0.8rem; color: #6b7280; margin-top: 0.1rem; }
+  .sb-sub span { white-space: nowrap; }
+  .sb-pct { flex: 0 0 auto; font-weight: 700; font-size: 1.15rem; color: var(--primary); min-width: 3rem; text-align: right; }
+  .sb-go { flex: 0 0 auto; color: #9ca3af; font-size: 1.1rem; width: 0.7rem; text-align: right; }
+  @media (max-width: 380px) {
+    .sb-row { gap: 0.35rem; padding-left: 0.35rem; padding-right: 0.35rem; } .sb-rank { flex-basis: 2rem; }
+    .sb-podium { gap: 0.25rem; } .sb-pod-name { font-size: 0.78rem; } .sb-pod-sub { font-size: 0.68rem; }
+    .sb-pod.p1 .sb-pod-medal { font-size: 2.2rem; } .sb-pod-medal { font-size: 1.7rem; }
+  }
+  /* DSE 年份（由年級計） */
+  .year-chip { display: inline-block; margin-top: 0.45rem; background: rgba(255,255,255,0.16); border: 1px solid rgba(255,255,255,0.35); border-radius: 999px; padding: 0.1rem 0.75rem; font-size: 0.86rem; font-weight: 600; white-space: nowrap; }
+  .year-chip:empty { display: none; }
+  .year-note { background: #fff7ed; border: 1px solid #fed7aa; color: #9a3412; padding: 0.75rem 1rem; border-radius: 10px; margin: 0 0 1rem; font-size: 0.9rem; }
+  @media (max-width: 640px) {
+    .year-chip { margin-top: 0; font-size: 0.78rem; padding: 0.05rem 0.55rem; }
+  }
+  /* 開始畫面：登入／註冊 */
+  #startScreen { position: fixed; inset: 0; z-index: 100; overflow-y: auto; background: linear-gradient(160deg, #1e3a8a, #3b82f6 70%, #60a5fa); padding: 1.2rem 1rem 2rem; -webkit-overflow-scrolling: touch; }
+  #startScreen[hidden] { display: none; }
+  .st-wrap { max-width: 460px; margin: 0 auto; }
+  .st-brand { text-align: center; color: #fff; margin: 1.2rem 0 1.2rem; }
+  .st-brand h1 { margin: 0; font-size: 1.7rem; }
+  .st-brand p { margin: 0.3rem 0 0; opacity: 0.9; font-size: 0.95rem; }
+  .st-card { background: #fff; border-radius: 18px; padding: 1.1rem 1rem 1.2rem; box-shadow: 0 10px 30px rgba(0,0,0,0.18); }
+  .st-card h2 { margin: 0 0 0.8rem; font-size: 1.2rem; color: var(--primary); }
+  .st-choice { display: flex; align-items: center; gap: 0.8rem; width: 100%; border: none; border-radius: 14px; padding: 0.9rem 1rem; margin-bottom: 0.7rem; font: inherit; font-size: 1.15rem; font-weight: 700; cursor: pointer; text-align: left; min-height: 64px; }
+  .st-choice .st-num { flex: none; width: 2.2rem; height: 2.2rem; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-weight: 800; }
+  .st-choice.login { background: #1e40af; color: #fff; }
+  .st-choice.login .st-num { background: #fff; color: #1e40af; }
+  .st-choice.reg { background: #fde047; color: #422006; }
+  .st-choice.reg .st-num { background: #422006; color: #fde047; }
+  .st-choice .st-arrow { margin-left: auto; opacity: 0.8; }
+  .st-back { background: none; border: none; color: #1e40af; font: inherit; font-weight: 600; padding: 0.3rem 0; margin: -0.3rem 0 0.4rem; cursor: pointer; min-height: 40px; }
+  .st-label { display: block; font-weight: 700; margin: 0.8rem 0 0.4rem; color: #1f2937; }
+  .st-grades { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.45rem; }
+  .st-grades button, .st-subs button { border: 2px solid #e5e7eb; background: #f8fafc; border-radius: 12px; padding: 0.55rem 0.4rem; font: inherit; font-weight: 600; color: #374151; cursor: pointer; min-height: 46px; }
+  .st-grades button.on, .st-subs button.on { border-color: #1e40af; background: #dbeafe; color: #1e3a8a; }
+  .st-subs { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.45rem; }
+  .st-subs button { text-align: left; padding-left: 0.7rem; font-size: 0.95rem; }
+  .st-subs button.on::before { content: "✓ "; }
+  .st-year { margin-top: 0.6rem; background: #eff6ff; color: #1e3a8a; border-radius: 10px; padding: 0.5rem 0.75rem; font-size: 0.9rem; }
+  .st-year:empty { display: none; }
+  .st-hint { font-size: 0.82rem; color: #6b7280; margin: 0.5rem 0 0; }
+  .st-actions { display: flex; gap: 0.5rem; margin-top: 1rem; }
+  .st-actions .fr-btn { flex: 1; min-height: 48px; font-size: 1rem; }
+  .st-foot { text-align: center; color: rgba(255,255,255,0.9); font-size: 0.8rem; margin-top: 1rem; }
+  @media (min-width: 768px) { .st-brand { margin-top: 3rem; } }
+  .prof-line { font-size: 0.88rem; color: #4b5563; margin-top: 0.35rem; overflow-wrap: anywhere; }
+</style>
+</head>
+<body>
+<div id="startScreen" hidden></div>
+<header>
+  <h1>📚 SCL study check</h1>
+  <div class="subtitle" id="siteSubtitle">2027 HKDSE · 個人溫習進度追蹤</div>
+  <div class="year-chip" id="yearChip"></div>
+  <div class="countdown" id="countdown">距離筆試開始還有 ...</div>
+  <div id="totalTime" style="margin-top:0.5rem;font-size:0.95rem;opacity:0.95;">總溫習時間：00:00:00</div>
+</header>
+
+<nav>
+  <button class="active" data-view="subjects">科目進度</button>
+  <button data-view="timetable">考試時間表</button>
+  <button data-view="overview">總覽</button>
+  <button data-view="friends" id="friendsTab">👥 好友</button>
+</nav>
+
+<main id="main">
+  <!-- content injected by JS -->
+</main>
+
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal">
+    <div class="modal-header">
+      <h2 id="modalTitle">科目</h2>
+      <button class="close-btn" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body" id="modalBody">
+      <!-- topics here -->
+    </div>
+  </div>
+</div>
+
+<footer>
+  個人溫書工具 · 資料來源：<span id="footerSource">HKEAA 2027 考試時間表（修訂版）</span><br>
+  進度、帳戶同好友會自動儲存在你部機（localStorage），唔會上傳
+</footer>
+
+<script>
+const SUBJECTS = [
+  {
+    id: "chi",
+    name: "中國語文",
+    type: "core",
+    date: "2027-04-08",
+    displayDate: "4月8日（四）",
+    time: "卷一 8:30–10:00　卷二 10:45–13:00",
+    papers: "卷一、卷二",
+    isChi: true,
+    sections: {
+      "paper1": {
+        name: "卷一 閱讀能力",
+        groups: [
+          {
+            name: "指定範文（可背）",
+            topics: [
+              { id: "chi_lunren", name: "1. 論仁、論孝、論君子（《論語》）", sub: "可背" },
+              { id: "chi_yu", name: "2. 魚我所欲也（《孟子》）", sub: "可背" },
+              { id: "chi_xiaoyao", name: "3. 逍遙遊（節錄）（《莊子》）", sub: "可背" },
+              { id: "chi_quanxue", name: "4. 勸學（節錄）（《荀子》）", sub: "可背" },
+              { id: "chi_lianpo", name: "5. 廉頗藺相如列傳（節錄）（《史記》）", sub: "可背" },
+              { id: "chi_chushi", name: "6. 出師表（諸葛亮）", sub: "可背" },
+              { id: "chi_shishuo", name: "7. 師說（韓愈）", sub: "可背" },
+              { id: "chi_xishan", name: "8. 始得西山宴遊記（柳宗元）", sub: "可背" },
+              { id: "chi_yueyang", name: "9. 岳陽樓記（范仲淹）", sub: "可背" },
+              { id: "chi_liuguo", name: "10. 六國論（蘇洵）", sub: "可背" },
+              { id: "chi_tangshi", name: "11. 唐詩三首（《山居秋暝》、《月下獨酌》、《登樓》）", sub: "可背" },
+              { id: "chi_ci", name: "12. 詞三首（《念奴嬌・赤壁懷古》、《聲聲慢・秋情》、《青玉案・元夕》）", sub: "可背" }
+            ]
+          },
+          {
+            name: "能力題（不可背）",
+            topics: [
+              { id: "chi_rhetoric", name: "修辭手法", sub: "比喻、擬人、排比、對偶、借代、誇張等" },
+              { id: "chi_structure", name: "篇章結構", sub: "起承轉合、照應、伏筆、過渡" },
+              { id: "chi_genre", name: "不同文體特徵", sub: "記敘、說明、議論、抒情" },
+              { id: "chi_tone", name: "詞語理解與語氣分析", sub: "" },
+              { id: "chi_compare", name: "比較閱讀", sub: "兩篇短文比較異同" },
+              { id: "chi_modern", name: "現代文閱讀技巧", sub: "主旨、段意、關鍵句" },
+              { id: "chi_classical", name: "文言字詞與句式（非範文）", sub: "" }
+            ]
+          }
+        ]
+      },
+      "paper2": {
+        name: "卷二 寫作能力",
+        groups: [
+          {
+            name: "可背",
+            topics: [
+              { id: "chi_frame", name: "不同文體結構框架", sub: "記敘、說明、議論、抒情" },
+              { id: "chi_openclose", name: "常用開頭結尾句式", sub: "" },
+              { id: "chi_practical", name: "實用文格式", sub: "" },
+              { id: "chi_letter", name: "書信 Letter", sub: "" },
+              { id: "chi_speech", name: "演講辭 Speech", sub: "" },
+              { id: "chi_report", name: "報告 Report", sub: "" },
+              { id: "chi_proposal", name: "建議書 Proposal", sub: "" },
+              { id: "chi_notice", name: "通告 / 公告 Notice", sub: "" },
+              { id: "chi_email", name: "電郵 Email", sub: "" },
+              { id: "chi_ad", name: "啟事 Advertisement", sub: "" },
+              { id: "chi_minutes", name: "會議紀錄 Meeting Minutes", sub: "" },
+              { id: "chi_argument", name: "議論文常用論據類型", sub: "" }
+            ]
+          },
+          {
+            name: "不可背",
+            topics: [
+              { id: "chi_time", name: "時間分配與字數控制", sub: "" }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    id: "eng",
+    name: "英國語文",
+    type: "core",
+    date: "2027-04-09",
+    displayDate: "4月9–10日",
+    time: "卷一 8:30–10:00　卷二 11:00–13:00<br> 卷三 9:15–12:10（10日）",
+    papers: "卷一、卷二、卷三（聆聽）",
+    topics: [
+      { id: "eng1", name: "Reading", sub: "理解、推理、詞彙" },
+      { id: "eng2", name: "Writing", sub: "不同文體、語法、組織" },
+      { id: "eng3", name: "Listening & Integrated Skills", sub: "聽力 + 綜合寫作" },
+      { id: "eng4", name: "Speaking (Oral)", sub: "小組討論、個人回應（3月中下旬）" }
+    ]
+  },
+  {
+    id: "math",
+    name: "數學（必修部分）",
+    type: "core",
+    date: "2027-04-12",
+    displayDate: "4月12日（一）",
+    time: "卷一 8:30–10:45　卷二 11:30–12:45",
+    papers: "Paper 1 & Paper 2",
+    isMath: true,
+    sections: {
+      "paper1": {
+        name: "Paper 1",
+        sections: {
+          "A1": {
+            name: "A1（滿分課題）",
+            groups: [
+              {
+                name: "代數 / 數 Algebra & Numbers",
+                topics: [
+                  { id: "a1_indices", name: "指數定律 Laws of Indices", sub: "正負指數、分數指數、化簡" },
+                  { id: "a1_change", name: "主項變換 Change of Subject", sub: "" },
+                  { id: "a1_factor", name: "因式分解 Factorization", sub: "提公因式、十字相乘、公式" },
+                  { id: "a1_frac", name: "代數分式化簡 Algebraic Fractions", sub: "" },
+                  { id: "a1_percent", name: "百分法 Percentages", sub: "加價 Mark-up、減價 Discount、利潤 Profit" },
+                  { id: "a1_est", name: "估算與近似 Estimation & Approximation", sub: "" },
+                  { id: "a1_var", name: "率、比及變分 Rates, Ratios and Variations", sub: "" },
+                  { id: "a1_ineq", name: "複合不等式 Compound Inequalities", sub: "" },
+                  { id: "a1_simul", name: "聯立一次方程 Simultaneous Linear Equations", sub: "" },
+                  { id: "a1_word", name: "文字題 Word Problems", sub: "" }
+                ]
+              },
+              {
+                name: "幾何 / 度量 Geometry & Mensuration",
+                topics: [
+                  { id: "a1_plane", name: "平面幾何 Plane Geometry", sub: "角度、平行線、全等/相似三角形、畢氏定理" },
+                  { id: "a1_area", name: "基本面積與體積 Area & Volume", sub: "包括扇形 Sector" },
+                  { id: "a1_circle", name: "圓嘅基本性質 Basic Properties of Circles", sub: "" },
+                  { id: "a1_coord", name: "坐標幾何基礎 Basic Coordinate Geometry", sub: "距離、斜率、中點、簡單變換" }
+                ]
+              },
+              {
+                name: "數據處理 Data Handling",
+                topics: [
+                  { id: "a1_mmm", name: "平均數、中位數、眾數 Mean, Median, Mode", sub: "" },
+                  { id: "a1_stem", name: "莖葉圖 / 頻數分佈表 Stem-and-leaf / Frequency Distribution Table", sub: "" },
+                  { id: "a1_prob", name: "簡易概率 Simple Probability", sub: "" }
+                ]
+              }
+            ]
+          },
+          "A2": {
+            name: "A2",
+            groups: [
+              {
+                name: "Quadratic Functions & Equations",
+                topics: [
+                  { id: "a2_disc", name: "Discriminant", sub: "判別式 Δ" },
+                  { id: "a2_roots", name: "Nature of roots", sub: "根嘅性質" },
+                  { id: "a2_complete", name: "Completing the square", sub: "配方" },
+                  { id: "a2_vertex", name: "Vertex form & maximum/minimum", sub: "頂點式、最大/最小值" },
+                  { id: "a2_graph", name: "Graphical interpretation", sub: "圖像解釋" }
+                ]
+              },
+              {
+                name: "Polynomials",
+                topics: [
+                  { id: "a2_rem", name: "Remainder Theorem", sub: "餘式定理" },
+                  { id: "a2_fact", name: "Factor Theorem", sub: "因式定理" },
+                  { id: "a2_cubicfact", name: "Factorisation of cubic polynomials", sub: "三次多項式因式分解" },
+                  { id: "a2_cubic", name: "Solving cubic equations", sub: "解三次方程" }
+                ]
+              },
+              {
+                name: "Exponential & Logarithmic Functions",
+                topics: [
+                  { id: "a2_loglaw", name: "Laws of logarithms", sub: "對數定律" },
+                  { id: "a2_expeq", name: "Solving exponential equations", sub: "解指數方程" },
+                  { id: "a2_logeq", name: "Solving logarithmic equations", sub: "解對數方程" },
+                  { id: "a2_base", name: "Change of base", sub: "換底" }
+                ]
+              },
+              {
+                name: "Trigonometry",
+                topics: [
+                  { id: "a2_sincos", name: "Sine & Cosine Rules", sub: "正弦、餘弦定理" },
+                  { id: "a2_triarea", name: "Area of triangle", sub: "三角形面積" },
+                  { id: "a2_23d", name: "2D & 3D problems", sub: "平面與立體問題" },
+                  { id: "a2_triggraph", name: "Graphs of trigonometric functions", sub: "三角函數圖像" }
+                ]
+              },
+              {
+                name: "Coordinate Geometry",
+                topics: [
+                  { id: "a2_line", name: "Equations of straight lines", sub: "直線方程" },
+                  { id: "a2_interline", name: "Intersection of lines", sub: "直線交點" },
+                  { id: "a2_dist", name: "Distance, midpoint, slope", sub: "距離、中點、斜率" },
+                  { id: "a2_circeq", name: "Equations of circles", sub: "圓方程" },
+                  { id: "a2_linecircle", name: "Intersection of line and circle", sub: "直線與圓交點" }
+                ]
+              },
+              {
+                name: "Locus",
+                topics: [
+                  { id: "a2_locusdef", name: "Definition & equations of loci", sub: "軌跡定義與方程" },
+                  { id: "a2_locusdist", name: "Locus of points equidistant from two points / lines", sub: "與兩點/兩線等距" }
+                ]
+              },
+              {
+                name: "Mensuration",
+                topics: [
+                  { id: "a2_arc", name: "Arc length & sector area", sub: "弧長、扇形面積" },
+                  { id: "a2_solid", name: "Surface area & volume of solids", sub: "立體表面積與體積" },
+                  { id: "a2_similar", name: "Similar figures", sub: "相似圖形" }
+                ]
+              },
+              {
+                name: "Probability",
+                topics: [
+                  { id: "a2_addmult", name: "Addition & multiplication rules", sub: "加法、乘法定律" },
+                  { id: "a2_cond", name: "Conditional probability", sub: "條件概率" },
+                  { id: "a2_tree", name: "Tree diagrams & tables", sub: "樹形圖、表" }
+                ]
+              }
+            ]
+          },
+          "B1": {
+            name: "B1",
+            groups: [
+              {
+                name: "Number & Algebra",
+                topics: [
+                  { id: "b1_quad", name: "Quadratic Equations / Functions", sub: "二次方程 / 二次函數，進階應用" },
+                  { id: "b1_poly", name: "Polynomials", sub: "多項式，進階" },
+                  { id: "b1_exp", name: "Exponential & Logarithmic Functions", sub: "指數與對數，進階" },
+                  { id: "b1_ineq", name: "Inequalities & Linear Programming", sub: "不等式 + 線性規劃" },
+                  { id: "b1_graph", name: "More about Graphs of Functions", sub: "續函數圖像 / 圖像變換" },
+                  { id: "b1_seq", name: "Sequences", sub: "等差 / 等比數列，進階求和" },
+                  { id: "b1_complex", name: "Complex Numbers", sub: "複數，基礎" }
+                ]
+              },
+              {
+                name: "Measures, Shape & Space",
+                topics: [
+                  { id: "b1_coord", name: "Coordinate Geometry", sub: "坐標幾何：直線 + 圓，進階" },
+                  { id: "b1_circle", name: "Circle Properties", sub: "圓的性質，進階定理" },
+                  { id: "b1_locus", name: "Locus", sub: "軌跡，進階" },
+                  { id: "b1_trig", name: "Trigonometry", sub: "三角：2D + 3D" },
+                  { id: "b1_mens", name: "Mensuration", sub: "求積法，進階立體" }
+                ]
+              },
+              {
+                name: "Data Handling",
+                topics: [
+                  { id: "b1_prob", name: "Probability", sub: "概率，條件概率進階" },
+                  { id: "b1_stat", name: "Statistics", sub: "統計，標準差、回歸等" },
+                  { id: "b1_perm", name: "Permutations & Combinations", sub: "排列與組合" }
+                ]
+              },
+              {
+                name: "Non-foundation / 常見長題",
+                topics: [
+                  { id: "b1_3dtrig", name: "3D Trigonometry", sub: "三維三角" },
+                  { id: "b1_lp", name: "Linear Programming", sub: "線性規劃" },
+                  { id: "b1_advcircle", name: "Advanced Circle Geometry + Coordinate", sub: "圓 + 坐標綜合" },
+                  { id: "b1_mixed", name: "Mixed Application Questions", sub: "綜合應用題" }
+                ]
+              }
+            ]
+          }
+        }
+      },
+      "paper2": {
+        name: "Paper 2",
+        groups: [
+          {
+            name: "Number & Algebra",
+            topics: [
+              { id: "a2_quad", name: "Quadratic Equations / Functions", sub: "二次方程 / 二次函數（與 Paper 1 同步）", links: ["a2_disc","a2_roots","a2_complete","a2_vertex","a2_graph"] },
+              { id: "a2_poly", name: "Polynomials", sub: "多項式（與 Paper 1 同步）", links: ["a2_rem","a2_fact","a2_cubicfact","a2_cubic"] },
+              { id: "a2_exp", name: "Exponential & Logarithmic Functions", sub: "指數與對數（與 Paper 1 同步）", links: ["a2_loglaw","a2_expeq","a2_logeq","a2_base"] },
+              { id: "a2_ineq", name: "Inequalities", sub: "不等式（與 Paper 1 同步）", links: ["a1_ineq","b1_ineq"] },
+              { id: "a2_seq", name: "Sequences", sub: "等差 / 等比數列（與 Paper 1 同步）", links: ["b1_seq"] },
+              { id: "a2_var", name: "Variations", sub: "變分（與 Paper 1 同步）", links: ["a1_var"] },
+              { id: "a1_indices", name: "Indices & Laws of Indices", sub: "指數定律（與 Paper 1 同步）" }
+            ]
+          },
+          {
+            name: "Measures, Shape & Space",
+            topics: [
+              { id: "a2_coord", name: "Coordinate Geometry", sub: "坐標幾何：直線 + 圓（與 Paper 1 同步）", links: ["a2_line","a2_interline","a2_dist","a2_circeq","a2_linecircle"] },
+              { id: "a2_circle", name: "Circle Properties", sub: "圓的性質（與 Paper 1 同步）", links: ["a1_circle","b1_circle"] },
+              { id: "a2_trig", name: "Trigonometry", sub: "三角：2D + 3D（與 Paper 1 同步）", links: ["a2_sincos","a2_triarea","a2_23d","a2_triggraph"] },
+              { id: "a2_mens", name: "Mensuration", sub: "求積法、面積體積（與 Paper 1 同步）", links: ["a2_arc","a2_solid","a2_similar"] },
+              { id: "a2_locus", name: "Locus", sub: "軌跡（與 Paper 1 同步）", links: ["a2_locusdef","a2_locusdist"] },
+              { id: "a1_plane", name: "Similar Triangles & Geometry", sub: "相似三角形、幾何（與 Paper 1 同步）" }
+            ]
+          },
+          {
+            name: "Data Handling",
+            topics: [
+              { id: "a2_prob", name: "Probability", sub: "概率（與 Paper 1 同步）", links: ["a2_addmult","a2_cond","a2_tree"] },
+              { id: "a2_stat", name: "Statistics", sub: "統計：平均、標準差、箱形圖等（與 Paper 1 同步）", links: ["a1_mmm","a1_stem","b1_stat"] },
+              { id: "b1_perm", name: "Permutations & Combinations", sub: "排列與組合（與 Paper 1 同步）" }
+            ]
+          },
+          {
+            name: "Junior Form 基礎（Paper 2 好常出）",
+            topics: [
+              { id: "a1_percent", name: "Percentages", sub: "百分法（與 Paper 1 同步）" },
+              { id: "a1_var", name: "Rates & Ratios", sub: "率、比（與 Paper 1 同步）" },
+              { id: "a1_est", name: "Estimation", sub: "估算（與 Paper 1 同步）" },
+              { id: "a1_factor", name: "Factorisation", sub: "因式分解（與 Paper 1 同步）" },
+              { id: "a1_simul", name: "Simultaneous Equations", sub: "聯立方程（與 Paper 1 同步）" },
+              { id: "a1_plane", name: "Pythagoras Theorem & Angles & Parallel Lines", sub: "畢氏定理、角度、平行線（與 Paper 1 同步）" }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    id: "csd",
+    name: "公民與社會發展",
+    type: "core",
+    date: "2027-04-13",
+    displayDate: "4月13日（二）",
+    time: "8:30–10:30",
+    papers: "一卷",
+    topics: [
+      { id: "csd1", name: "「一國兩制」下的香港", sub: "憲法、基本法" },
+      { id: "csd2", name: "改革開放以來的國家", sub: "經濟發展、人民生活" },
+      { id: "csd3", name: "互聯相依的當代世界", sub: "全球化、可持續發展" }
+    ]
+  },
+  {
+    id: "econ",
+    name: "經濟",
+    type: "elective",
+    date: "2027-04-22",
+    displayDate: "4月22日（四）",
+    time: "卷一 8:30–9:30　卷二 10:15–12:45",
+    papers: "Paper 1 & Paper 2",
+    isEcon: true,
+    sections: {
+      "paper1": {
+        name: "Paper 1",
+        sections: {
+          "Book1": {
+            name: "Book 1",
+            groups: [
+              {
+                name: "Book 1",
+                topics: [
+                  { id: "eB1_ch12", name: "Chapter 1–2：Basic Economic Concepts", sub: "基本經濟概念" },
+                  { id: "eB1_ch37", name: "Chapter 3–7：Demand and Supply Analysis", sub: "需求與供應分析" }
+                ]
+              }
+            ]
+          },
+          "Book2": {
+            name: "Book 2",
+            groups: [
+              {
+                name: "Book 2",
+                topics: [
+                  { id: "eB2_ch8", name: "Chapter 8：Ownership of Firms", sub: "廠商擁有權" },
+                  { id: "eB2_ch9", name: "Chapter 9：Production & Division of Labour", sub: "生產與分工" },
+                  { id: "eB2_ch10", name: "Chapter 10：Factors of Production", sub: "生產要素" },
+                  { id: "eB2_ch11", name: "Chapter 11：Production in Short and Long Run", sub: "短期與長期生產" },
+                  { id: "eB2_ch12", name: "Chapter 12：Expansion of Firms", sub: "廠商擴張" },
+                  { id: "eB2_ch13", name: "Chapter 13：Market Structure", sub: "市場結構" },
+                  { id: "eB2_ch14", name: "Chapter 14：Profit Maximization & Output Determination", sub: "利潤最大化" },
+                  { id: "eB2_ch1516", name: "Chapter 15–16：Consumer Surplus & Producer Surplus", sub: "消費者與生產者盈餘" }
+                ]
+              }
+            ]
+          },
+          "Book5": {
+            name: "Book 5",
+            groups: [
+              {
+                name: "Book 5",
+                topics: [
+                  { id: "eB5_ch13", name: "Chapter 1–3：Measurement of Economic Performance", sub: "GDP & GNI" },
+                  { id: "eB5_ch5", name: "Chapter 5：Changes in AD and AS", sub: "總需求總供應變動" },
+                  { id: "eB5_ch67", name: "Chapter 6–7：Fiscal Policy and the Budget", sub: "財政政策與預算" }
+                ]
+              }
+            ]
+          },
+          "Book6": {
+            name: "Book 6",
+            groups: [
+              {
+                name: "Book 6",
+                topics: [
+                  { id: "eB6_ch8", name: "Chapter 8：Money and Banking", sub: "貨幣與銀行" },
+                  { id: "eB6_ch9", name: "Chapter 9：Money Supply and Money Creation", sub: "貨幣供應與創造" },
+                  { id: "eB6_ch10", name: "Chapter 10：Money Demand and Money Market Equilibrium", sub: "貨幣需求與均衡" },
+                  { id: "eB6_ch11", name: "Chapter 11：Monetary Policy", sub: "貨幣政策" },
+                  { id: "eB6_ch1213", name: "Chapter 12–13：International Trade & Trade Barriers", sub: "國際貿易與貿易壁壘" }
+                ]
+              }
+            ]
+          }
+        }
+      },
+      "paper2": {
+        name: "Paper 2",
+        groups: [
+          {
+            name: "Book 1（與 Paper 1 同步）",
+            topics: [
+              { id: "eB1_ch12", name: "Chapter 1–2：Basic Economic Concepts", sub: "與 Paper 1 同步" },
+              { id: "eB1_ch37", name: "Chapter 3–7：Demand and Supply Analysis", sub: "與 Paper 1 同步" }
+            ]
+          },
+          {
+            name: "Book 2（與 Paper 1 同步）",
+            topics: [
+              { id: "eB2_ch8", name: "Chapter 8：Ownership of Firms", sub: "與 Paper 1 同步" },
+              { id: "eB2_ch9", name: "Chapter 9：Production & Division of Labour", sub: "與 Paper 1 同步" },
+              { id: "eB2_ch10", name: "Chapter 10：Factors of Production", sub: "與 Paper 1 同步" },
+              { id: "eB2_ch11", name: "Chapter 11：Production in Short and Long Run", sub: "與 Paper 1 同步" },
+              { id: "eB2_ch12", name: "Chapter 12：Expansion of Firms", sub: "與 Paper 1 同步" },
+              { id: "eB2_ch13", name: "Chapter 13：Market Structure", sub: "與 Paper 1 同步" },
+              { id: "eB2_ch14", name: "Chapter 14：Profit Maximization & Output Determination", sub: "與 Paper 1 同步" },
+              { id: "eB2_ch1516", name: "Chapter 15–16：Consumer Surplus & Producer Surplus", sub: "與 Paper 1 同步" }
+            ]
+          },
+          {
+            name: "Book 5（與 Paper 1 同步）",
+            topics: [
+              { id: "eB5_ch13", name: "Chapter 1–3：Measurement of Economic Performance", sub: "與 Paper 1 同步" },
+              { id: "eB5_ch5", name: "Chapter 5：Changes in AD and AS", sub: "與 Paper 1 同步" },
+              { id: "eB5_ch67", name: "Chapter 6–7：Fiscal Policy and the Budget", sub: "與 Paper 1 同步" }
+            ]
+          },
+          {
+            name: "Book 6（與 Paper 1 同步）",
+            topics: [
+              { id: "eB6_ch8", name: "Chapter 8：Money and Banking", sub: "與 Paper 1 同步" },
+              { id: "eB6_ch9", name: "Chapter 9：Money Supply and Money Creation", sub: "與 Paper 1 同步" },
+              { id: "eB6_ch10", name: "Chapter 10：Money Demand and Money Market Equilibrium", sub: "與 Paper 1 同步" },
+              { id: "eB6_ch11", name: "Chapter 11：Monetary Policy", sub: "與 Paper 1 同步" },
+              { id: "eB6_ch1213", name: "Chapter 12–13：International Trade & Trade Barriers", sub: "與 Paper 1 同步" }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    id: "ict",
+    name: "資訊及通訊科技",
+    type: "elective",
+    date: "2027-04-17",
+    displayDate: "4月17日（六）",
+    time: "卷一 8:30–10:30　卷二 11:15–12:45",
+    papers: "卷一、卷二",
+    isIct: true,
+    sections: {
+      "paper1": {
+        name: "Paper 1",
+        groups: [
+          {
+            name: "單元 A：資訊處理 Information Processing",
+            topics: [
+              { id: "ict_data", name: "Data vs Information", sub: "數據與資訊" },
+              { id: "ict_num", name: "Number Systems", sub: "二進制、十六進制、補碼 2’s Complement" },
+              { id: "ict_valid", name: "Data Validation & Verification", sub: "有效性檢驗、驗證" },
+              { id: "ict_sheet", name: "Spreadsheet", sub: "試算表：公式、函數、樞紐分析" },
+              { id: "ict_dbbasic", name: "Database Basics", sub: "數據庫基礎" }
+            ]
+          },
+          {
+            name: "單元 B：電腦系統基礎 Computer System Fundamentals",
+            topics: [
+              { id: "ict_cpu", name: "CPU", sub: "ALU、CU、Registers、Fetch-Decode-Execute" },
+              { id: "ict_mem", name: "Memory", sub: "RAM、ROM、Cache" },
+              { id: "ict_storage", name: "Storage Devices", sub: "HDD、SSD" },
+              { id: "ict_io", name: "Input / Output Devices", sub: "" },
+              { id: "ict_soft", name: "System Software vs Application Software", sub: "" }
+            ]
+          },
+          {
+            name: "單元 C：互聯網及其應用 Internet and Its Applications",
+            topics: [
+              { id: "ict_nettype", name: "Network Types", sub: "LAN、WAN" },
+              { id: "ict_netdev", name: "Network Devices", sub: "Router、Switch、NIC" },
+              { id: "ict_proto", name: "Protocols", sub: "TCP/IP、HTTP/HTTPS、DNS" },
+              { id: "ict_html", name: "HTML Basics", sub: "" },
+              { id: "ict_sec", name: "Network Security", sub: "Firewall、Encryption" }
+            ]
+          },
+          {
+            name: "單元 D：計算思維與程式編寫 Computational Thinking and Programming",
+            topics: [
+              { id: "ict_algo", name: "Algorithm Design", sub: "算法設計" },
+              { id: "ict_flow", name: "Flowchart", sub: "流程圖" },
+              { id: "ict_pseudo", name: "Pseudocode", sub: "偽代碼" },
+              { id: "ict_trace", name: "Trace Table", sub: "追蹤表" },
+              { id: "ict_prog", name: "Basic Programming Concepts", sub: "變數、條件、迴圈" }
+            ]
+          },
+          {
+            name: "單元 E：資訊及通訊科技對社會的影響 Social Implications",
+            topics: [
+              { id: "ict_ip", name: "Intellectual Property", sub: "知識產權、版權" },
+              { id: "ict_privacy", name: "Privacy & Security", sub: "私隱、保安、Phishing、Malware" },
+              { id: "ict_divide", name: "Digital Divide", sub: "數碼落差" },
+              { id: "ict_health", name: "Health Issues", sub: "重複性勞損、人體工學" }
+            ]
+          }
+        ]
+      },
+      "paper2": {
+        name: "Paper 2 選修（三選二）",
+        groups: [
+          {
+            name: "選修單元",
+            topics: [
+              { id: "ict_2a", name: "2A Databases", sub: "數據庫" },
+              { id: "ict_2b", name: "2B Web Application Development", sub: "網絡應用程式開發" },
+              { id: "ict_2c", name: "2C Algorithm and Programming", sub: "算法與程式編寫" }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    id: "phy",
+    name: "物理",
+    type: "elective",
+    date: "2027-04-21",
+    displayDate: "4月21日（三）",
+    time: "卷一 8:30–11:00　卷二 11:45–12:45",
+    papers: "卷一、卷二",
+    isPhy: true,
+    sections: {
+      "main": {
+        name: "Physics",
+        groups: [
+          {
+            name: "Heat and Gases",
+            topics: [
+              { id: "phy_temp", name: "Temperature & Thermometers", sub: "" },
+              { id: "phy_heatcap", name: "Heat Capacity & Specific Heat Capacity", sub: "" },
+              { id: "phy_latent", name: "Latent Heat", sub: "" },
+              { id: "phy_gas", name: "Gas Laws", sub: "Boyle’s, Charles’s, Pressure Law" },
+              { id: "phy_kinetic", name: "Kinetic Theory", sub: "" }
+            ]
+          },
+          {
+            name: "Force and Motion",
+            topics: [
+              { id: "phy_newton", name: "Newton’s Laws", sub: "" },
+              { id: "phy_mom", name: "Momentum & Conservation", sub: "" },
+              { id: "phy_work", name: "Work, Energy & Power", sub: "" },
+              { id: "phy_proj", name: "Projectile Motion", sub: "" },
+              { id: "phy_circ", name: "Circular Motion", sub: "" }
+            ]
+          },
+          {
+            name: "Wave Motion",
+            topics: [
+              { id: "phy_wave", name: "Wave Properties", sub: "" },
+              { id: "phy_reflect", name: "Reflection, Refraction, Diffraction", sub: "" },
+              { id: "phy_sound", name: "Sound Waves", sub: "" },
+              { id: "phy_em", name: "Electromagnetic Spectrum", sub: "" }
+            ]
+          },
+          {
+            name: "Electricity and Magnetism",
+            topics: [
+              { id: "phy_electro", name: "Electrostatics", sub: "" },
+              { id: "phy_current", name: "Current, Voltage, Resistance", sub: "" },
+              { id: "phy_ohm", name: "Ohm’s Law & Circuits", sub: "" },
+              { id: "phy_mag", name: "Magnetic Fields & Electromagnetic Induction", sub: "" },
+              { id: "phy_trans", name: "Transformers", sub: "" }
+            ]
+          },
+          {
+            name: "Radioactivity and Nuclear Energy",
+            topics: [
+              { id: "phy_rad", name: "Types of Radiation", sub: "α, β, γ" },
+              { id: "phy_half", name: "Half-life", sub: "" },
+              { id: "phy_fission", name: "Nuclear Fission & Fusion", sub: "" }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    id: "chem",
+    name: "化學",
+    type: "elective",
+    date: "2027-04-15",
+    displayDate: "4月15日（四）",
+    time: "卷一 8:30–11:00　卷二 11:45–12:45",
+    papers: "卷一、卷二",
+    isChem: true,
+    sections: {
+      "main": {
+        name: "Chemistry",
+        groups: [
+          {
+            name: "Microscopic World",
+            topics: [
+              { id: "chem_atom", name: "Atomic Structure", sub: "" },
+              { id: "chem_periodic", name: "Periodic Table", sub: "" },
+              { id: "chem_bond", name: "Ionic, Covalent, Metallic Bonding", sub: "" },
+              { id: "chem_mole", name: "Mole Concept & Stoichiometry", sub: "" }
+            ]
+          },
+          {
+            name: "Metals",
+            topics: [
+              { id: "chem_react", name: "Reactivity Series", sub: "" },
+              { id: "chem_extract", name: "Extraction of Metals", sub: "" },
+              { id: "chem_corr", name: "Corrosion & Prevention", sub: "" }
+            ]
+          },
+          {
+            name: "Acids and Bases",
+            topics: [
+              { id: "chem_ph", name: "pH Scale", sub: "" },
+              { id: "chem_neut", name: "Neutralisation", sub: "" },
+              { id: "chem_titra", name: "Titration", sub: "" }
+            ]
+          },
+          {
+            name: "Redox & Electrolysis",
+            topics: [
+              { id: "chem_ox", name: "Oxidation Numbers", sub: "" },
+              { id: "chem_cell", name: "Chemical Cells", sub: "" },
+              { id: "chem_elec", name: "Electrolysis of Solutions", sub: "" }
+            ]
+          },
+          {
+            name: "Carbon Compounds",
+            topics: [
+              { id: "chem_homo", name: "Homologous Series", sub: "" },
+              { id: "chem_org", name: "Alkanes, Alkenes, Alcohols, Carboxylic Acids", sub: "" },
+              { id: "chem_poly", name: "Polymers", sub: "" }
+            ]
+          },
+          {
+            name: "Chemical Equilibrium",
+            topics: [
+              { id: "chem_lechat", name: "Le Chatelier’s Principle", sub: "" },
+              { id: "chem_kc", name: "Equilibrium Constant", sub: "" }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    id: "bio",
+    name: "生物",
+    type: "elective",
+    date: "2027-04-19",
+    displayDate: "4月19日（一）",
+    time: "卷一 8:30–11:00　卷二 11:45–12:45",
+    papers: "卷一、卷二",
+    isBio: true,
+    sections: {
+      "main": {
+        name: "Biology",
+        groups: [
+          {
+            name: "Cells and Molecules of Life",
+            topics: [
+              { id: "bio_cell", name: "Cell Structure", sub: "" },
+              { id: "bio_enzyme", name: "Enzymes", sub: "" },
+              { id: "bio_photo", name: "Photosynthesis", sub: "" },
+              { id: "bio_resp", name: "Respiration", sub: "" }
+            ]
+          },
+          {
+            name: "Genetics and Evolution",
+            topics: [
+              { id: "bio_dna", name: "DNA Structure", sub: "" },
+              { id: "bio_mendel", name: "Mendelian Genetics", sub: "" },
+              { id: "bio_select", name: "Natural Selection", sub: "" }
+            ]
+          },
+          {
+            name: "Organisms and Environment",
+            topics: [
+              { id: "bio_eco", name: "Ecosystems", sub: "" },
+              { id: "bio_food", name: "Food Chains & Webs", sub: "" },
+              { id: "bio_cycle", name: "Nutrient Cycles", sub: "" }
+            ]
+          },
+          {
+            name: "Human Physiology",
+            topics: [
+              { id: "bio_nutri", name: "Nutrition & Digestion", sub: "" },
+              { id: "bio_circ", name: "Circulation", sub: "" },
+              { id: "bio_gas", name: "Gas Exchange", sub: "" },
+              { id: "bio_nerv", name: "Nervous System", sub: "" },
+              { id: "bio_horm", name: "Hormones", sub: "" },
+              { id: "bio_repro", name: "Reproduction", sub: "" }
+            ]
+          },
+          {
+            name: "Health and Diseases",
+            topics: [
+              { id: "bio_infect", name: "Infectious Diseases", sub: "" },
+              { id: "bio_noninfect", name: "Non-infectious Diseases", sub: "" },
+              { id: "bio_defence", name: "Body Defence", sub: "" }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    id: "math-ext",
+    name: "數學延伸（M1 / M2）",
+    type: "elective",
+    date: "2027-04-23",
+    displayDate: "4月23日（五）",
+    time: "8:30–11:00",
+    papers: "M1 或 M2",
+    topics: [
+      { id: "m1a", name: "M1 微積分基礎", sub: "導數、積分" },
+      { id: "m1b", name: "M1 統計", sub: "概率分佈、正態分佈" },
+      { id: "m2a", name: "M2 代數", sub: "矩陣、線性方程" },
+      { id: "m2b", name: "M2 微積分", sub: "微分、積分應用" }
+    ]
+  }
+];
+
+var examYear = 2027; // DSE 年份（由年級計；要喺 Init 之前定義）
+const STORAGE_KEY = "dse2027_progress";
+const TIME_KEY = "dse2027_studytime";
+
+function loadProgress() {
+  try {
+    return JSON.parse(localStorage.getItem(activeProgressKey())) || {};
+  } catch {
+    return {};
+  }
+}
+
+function saveProgress(progress) {
+  try {
+    localStorage.setItem(activeProgressKey(), JSON.stringify(progress));
+    showSaveToast();
+  } catch (e) {
+    console.error("Save failed", e);
+    alert("儲存失敗，請確認瀏覽器允許本地儲存");
+  }
+}
+
+function loadStudyTime() {
+  try {
+    return JSON.parse(localStorage.getItem(activeTimeKey())) || {};
+  } catch {
+    return {};
+  }
+}
+
+function saveStudyTime(timeData) {
+  try {
+    localStorage.setItem(activeTimeKey(), JSON.stringify(timeData));
+  } catch (e) {
+    console.error("Time save failed", e);
+  }
+}
+
+let activeTimer = null; // { subjectId, topicId, startTime, interval }
+
+function getStatusButtons(subjectId, topicId, state) {
+  const okCls = state === "ok" ? "active" : "";
+  const midCls = state === "mid" ? "active" : "";
+  const noCls = state === "no" ? "active" : "";
+  const timeStr = formatTime(getTopicTime(subjectId, topicId));
+  const isRunning = activeTimer && activeTimer.subjectId === subjectId && activeTimer.topicId === topicId;
+  const timerIcon = isRunning ? "⏹️" : "⏱️";
+  const timerBg = isRunning ? "background:#fef3c7;" : "";
+  return `
+    <div style="display:flex;gap:6px;align-items:center;">
+      <span id="time-${subjectId}-${topicId}" style="font-size:0.8rem;color:#6b7280;min-width:62px;text-align:right;">${timeStr}</span>
+      <button class="status-btn" style="${timerBg}" onclick="toggleTimer('${subjectId}','${topicId}',this)">${timerIcon}</button>
+      <button class="status-btn ${okCls}" onclick="setStatus('${subjectId}','${topicId}','ok')">✅</button>
+      <button class="status-btn ${midCls}" onclick="setStatus('${subjectId}','${topicId}','mid')">🔓</button>
+      <button class="status-btn ${noCls}" onclick="setStatus('${subjectId}','${topicId}','no')">❌</button>
+    </div>`;
+}
+
+function formatTime(seconds) {
+  const h = Math.floor(seconds / 3600);
+  const m = Math.floor((seconds % 3600) / 60);
+  const s = seconds % 60;
+  return `${h.toString().padStart(2,'0')}:${m.toString().padStart(2,'0')}:${s.toString().padStart(2,'0')}`;
+}
+
+// 舊版剔選框會儲存 true，當作 ✅
+function normState(v) {
+  if (v === true || v === "ok") return "ok";
+  if (v === "mid" || v === "no") return v;
+  return "";
+}
+function findTopicById(subjectId, topicId) {
+  const s = SUBJECTS.find(x => x.id === subjectId);
+  let found = null;
+  function walk(o) {
+    if (found || !o || typeof o !== "object") return;
+    if (Array.isArray(o)) { o.forEach(walk); return; }
+    if (o.id === topicId && o.name && !o.type) { found = o; return; }
+    Object.values(o).forEach(walk);
+  }
+  walk(s);
+  return found;
+}
+// Paper 2 綜合課題：跟 Paper 1 對應細項同步
+function getTopicState(subProg, subjectId, topicId) {
+  const t = findTopicById(subjectId, topicId);
+  if (t && t.links && t.links.length) {
+    const st = t.links.map(id => normState(subProg[id]));
+    if (st.every(x => x === "ok")) return "ok";
+    if (st.every(x => x === "no")) return "no";
+    if (st.some(x => x)) return "mid";
+    return normState(subProg[topicId]);
+  }
+  return normState(subProg[topicId]);
+}
+function rowClass(state) {
+  return state === "ok" ? "status-ok" : state === "mid" ? "status-mid" : state === "no" ? "status-no" : "";
+}
+
+function getSubjectTotalTime(subjectId) {
+  const timeData = loadStudyTime();
+  const sub = timeData[subjectId] || {};
+  let sum = Object.values(sub).reduce((sum, t) => sum + (t || 0), 0);
+  if (activeTimer && activeTimer.subjectId === subjectId) sum += Math.floor((Date.now() - activeTimer.startTime) / 1000);
+  return sum;
+}
+
+function getAllTotalTime() {
+  const timeData = loadStudyTime();
+  let total = 0;
+  const vis = visibleSubjectIds();
+  Object.entries(timeData).forEach(([sid, sub]) => {
+    if (vis && !vis.has(sid)) return;
+    if (!sub || typeof sub !== "object") return;
+    Object.values(sub).forEach(t => total += (t || 0));
+  });
+  if (activeTimer) total += Math.floor((Date.now() - activeTimer.startTime) / 1000);
+  return total;
+}
+
+function getTopicTime(subjectId, topicId) {
+  const timeData = loadStudyTime();
+  return (timeData[subjectId] && timeData[subjectId][topicId]) || 0;
+}
+
+function toggleTimer(subjectId, topicId, btn) {
+  if (activeTimer && activeTimer.subjectId === subjectId && activeTimer.topicId === topicId) {
+    // Stop
+    clearInterval(activeTimer.interval);
+    const elapsed = Math.floor((Date.now() - activeTimer.startTime) / 1000);
+    const timeData = loadStudyTime();
+    if (!timeData[subjectId]) timeData[subjectId] = {};
+    timeData[subjectId][topicId] = (timeData[subjectId][topicId] || 0) + elapsed;
+    saveStudyTime(timeData);
+    activeTimer = null;
+    btn.textContent = "⏱️";
+    btn.style.background = "";
+    updateCountdown();
+    renderSubjects();
+    refreshCurrentView();
+  } else {
+    // Stop any existing
+    if (activeTimer) {
+      clearInterval(activeTimer.interval);
+      const elapsed = Math.floor((Date.now() - activeTimer.startTime) / 1000);
+      const timeData = loadStudyTime();
+      if (!timeData[activeTimer.subjectId]) timeData[activeTimer.subjectId] = {};
+      timeData[activeTimer.subjectId][activeTimer.topicId] = (timeData[activeTimer.subjectId][activeTimer.topicId] || 0) + elapsed;
+      saveStudyTime(timeData);
+    }
+    // Start new
+    activeTimer = {
+      subjectId,
+      topicId,
+      startTime: Date.now(),
+      interval: setInterval(() => updateTimerDisplay(subjectId, topicId), 1000)
+    };
+    btn.textContent = "⏹️";
+    btn.style.background = "#fef3c7";
+    updateTimerDisplay(subjectId, topicId);
+  }
+}
+
+// 計時中每 5 秒同離開頁面時，將已計嘅秒數寫入儲存，重新整理都唔會冇晒
+function checkpointTimer() {
+  if (!activeTimer) return;
+  const elapsed = Math.floor((Date.now() - activeTimer.startTime) / 1000);
+  if (elapsed <= 0) return;
+  const timeData = loadStudyTime();
+  if (!timeData[activeTimer.subjectId]) timeData[activeTimer.subjectId] = {};
+  timeData[activeTimer.subjectId][activeTimer.topicId] = (timeData[activeTimer.subjectId][activeTimer.topicId] || 0) + elapsed;
+  saveStudyTime(timeData);
+  activeTimer.startTime += elapsed * 1000;
+}
+setInterval(checkpointTimer, 5000);
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") checkpointTimer(); });
+window.addEventListener("pagehide", checkpointTimer);
+window.addEventListener("beforeunload", checkpointTimer);
+
+function updateTimerDisplay(subjectId, topicId) {
+  const base = getTopicTime(subjectId, topicId);
+  const extra = activeTimer && activeTimer.subjectId === subjectId && activeTimer.topicId === topicId
+    ? Math.floor((Date.now() - activeTimer.startTime) / 1000) : 0;
+  const el = document.getElementById(`time-${subjectId}-${topicId}`);
+  if (el) el.textContent = formatTime(base + extra);
+  updateLiveTotals();
+}
+
+// 計時進行中，封面總時間同科目卡總時間每秒更新
+function updateLiveTotals() {
+  const totalEl = document.getElementById("totalTime");
+  if (totalEl) totalEl.textContent = `總溫習時間：${formatTime(getAllTotalTime())}`;
+  if (!activeTimer) return;
+  document.querySelectorAll(`[data-subject-time="${activeTimer.subjectId}"]`).forEach(el => {
+    el.textContent = `⏱️ 總溫習：${formatTime(getSubjectTotalTime(activeTimer.subjectId))}`;
+  });
+}
+
+function refreshCurrentView() {
+  const subjectId = window._currentSubjectId || null;
+  if (!subjectId) return;
+  const subject = SUBJECTS.find(s => s.id === subjectId);
+  if (!subject) return;
+  if (subject.isMath) {
+    const paper = window._currentMathPaper;
+    const sec = window._currentMathSection;
+    if (paper === "paper2") openMathPaper2(subjectId);
+    else if (sec) openMathSection(subjectId, sec);
+    else if (paper === "paper1") openMathPaper(subjectId, "paper1");
+  } else if (subject.isEcon) {
+    const paper = window._currentEconPaper;
+    if (paper === "paper2") openEconPaper2(subjectId);
+    else if (paper === "paper1") openEconPaper1(subjectId);
+  } else if (subject.isChi) {
+    const paper = window._currentChiPaper;
+    if (paper) openChiPaper(subjectId, paper);
+  } else if (subject.isIct) {
+    const paper = window._currentIctPaper;
+    if (paper) openIctPaper(subjectId, paper);
+  } else if (subject.isPhy || subject.isChem || subject.isBio) {
+    openScienceSubject(subjectId);
+  }
+}
+
+function showSaveToast() {
+  let toast = document.getElementById("saveToast");
+  if (!toast) {
+    toast = document.createElement("div");
+    toast.id = "saveToast";
+    toast.style.cssText = "position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#10b981;color:white;padding:0.5rem 1rem;border-radius:8px;font-size:0.9rem;z-index:10000;opacity:0;transition:opacity 0.3s;";
+    toast.textContent = "進度已儲存 ✓";
+    document.body.appendChild(toast);
+  }
+  toast.style.opacity = "1";
+  setTimeout(() => { toast.style.opacity = "0"; }, 1200);
+}
+
+function getDaysLeft(dateStr) {
+  const exam = new Date(dateStr + "T00:00:00+08:00");
+  const now = new Date();
+  const diff = exam - now;
+  const days = Math.ceil(diff / (1000 * 60 * 60 * 24));
+  return days > 0 ? days : 0;
+}
+
+function getAllMathTopics() {
+  const math = SUBJECTS.find(s => s.id === "math");
+  if (!math || !math.sections) return [];
+  const topicsMap = new Map();
+  // Paper 1
+  const p1 = math.sections.paper1;
+  if (p1 && p1.sections) {
+    Object.values(p1.sections).forEach(sec => {
+      if (sec.groups) {
+        sec.groups.forEach(g => g.topics.forEach(t => topicsMap.set(t.id, t)));
+      }
+    });
+  }
+  // Paper 2 (綜合課題 links 去 Paper 1 細項，唔重複計)
+  const p2 = math.sections.paper2;
+  if (p2 && p2.groups) {
+    p2.groups.forEach(g => g.topics.forEach(t => { if (!t.links) topicsMap.set(t.id, t); }));
+  }
+  return Array.from(topicsMap.values());
+}
+
+function getSubjectProgress(subject) {
+  const progress = loadProgress();
+  const subProg = progress[subject.id] || {};
+  let topics = [];
+  if (subject.isMath) {
+    topics = getAllMathTopics();
+  } else if (subject.isEcon) {
+    topics = getAllEconTopics();
+  } else if (subject.isChi) {
+    topics = getAllChiTopics();
+  } else if (subject.isIct) {
+    topics = getAllIctTopics();
+  } else if (subject.isPhy || subject.isChem || subject.isBio) {
+    topics = getAllScienceTopics(subject);
+  } else {
+    topics = subject.topics || [];
+  }
+  const total = topics.length;
+  const done = topics.filter(t => getTopicState(subProg, subject.id, t.id) === "ok").length;
+  return { done, total, percent: total ? Math.round((done / total) * 100) : 0 };
+}
+
+function getAllChiTopics() {
+  const chi = SUBJECTS.find(s => s.id === "chi");
+  if (!chi || !chi.sections) return [];
+  const topics = [];
+  Object.values(chi.sections).forEach(paper => {
+    if (paper.groups) {
+      paper.groups.forEach(g => topics.push(...g.topics));
+    }
+  });
+  return topics;
+}
+
+function getAllIctTopics() {
+  const ict = SUBJECTS.find(s => s.id === "ict");
+  if (!ict || !ict.sections) return [];
+  const topics = [];
+  Object.values(ict.sections).forEach(paper => {
+    if (paper.groups) {
+      paper.groups.forEach(g => topics.push(...g.topics));
+    }
+  });
+  return topics;
+}
+
+function getAllScienceTopics(subject) {
+  if (!subject || !subject.sections) return [];
+  const topics = [];
+  Object.values(subject.sections).forEach(paper => {
+    if (paper.groups) {
+      paper.groups.forEach(g => topics.push(...g.topics));
+    }
+  });
+  return topics;
+}
+
+function getAllEconTopics() {
+  const econ = SUBJECTS.find(s => s.id === "econ");
+  if (!econ || !econ.sections) return [];
+  const topicsMap = new Map();
+  const p1 = econ.sections.paper1;
+  if (p1 && p1.sections) {
+    Object.values(p1.sections).forEach(sec => {
+      if (sec.groups) sec.groups.forEach(g => g.topics.forEach(t => topicsMap.set(t.id, t)));
+    });
+  }
+  const p2 = econ.sections.paper2;
+  if (p2 && p2.groups) {
+    p2.groups.forEach(g => g.topics.forEach(t => topicsMap.set(t.id, t)));
+  }
+  return Array.from(topicsMap.values());
+}
+
+function updateCountdown() {
+  const el = document.getElementById("countdown");
+  const now = new Date();
+  if (!yearDatesPublished()) {
+    el.textContent = examYear + " DSE 考試日期尚未公布";
+  } else if (examYear === 2027) {
+    // 2027：保持原本計法（以中文科 4 月 8 日計）
+    const firstExam = new Date("2027-04-08T00:00:00+08:00");
+    const diff = firstExam - now;
+    const days = Math.max(0, Math.ceil(diff / (1000 * 60 * 60 * 24)));
+    const last = new Date(YEAR_INFO[2027].lastWritten + "T00:00:00+08:00").getTime() + 86400000;
+    if (days > 0) el.innerHTML = `距離筆試開始還有 <span class="cd-num">${days}</span> 日`;
+    else if (now.getTime() >= last) el.innerHTML = `2027 筆試已經考完`;
+    else el.innerHTML = `筆試已經開始`;
+  } else {
+    const info = YEAR_INFO[examYear];
+    const chi = SUBJECTS.find(s => s.id === "chi");
+    const firstExam = new Date(chi.date + "T00:00:00+08:00");
+    const days = Math.ceil((firstExam - now) / (1000 * 60 * 60 * 24));
+    const last = new Date(info.lastWritten + "T00:00:00+08:00").getTime() + 86400000;
+    if (now < firstExam && days > 0) el.innerHTML = `距離筆試開始還有 <span class="cd-num">${days}</span> 日`;
+    else if (now.getTime() >= last) el.innerHTML = examYear + " 筆試已經考完";
+    else el.innerHTML = examYear + " 筆試已經開始";
+  }
+  const totalEl = document.getElementById("totalTime");
+  if (totalEl) totalEl.textContent = `總溫習時間：${formatTime(getAllTotalTime())}`;
+}
+
+function renderSubjects() {
+  const main = document.getElementById("main");
+  let html = `<h2 class="section-title">核心科目</h2><div class="grid">`;
+  visibleSubjects().filter(s => s.type === "core").forEach(s => {
+    const p = getSubjectProgress(s);
+    html += `
+      <div class="card subject-card" onclick="openSubject('${s.id}')">
+        <div class="time-badge">${cardTimeHtml(s)}</div>
+        <h3>${s.name} <span class="core-badge">核心</span></h3>
+        <div class="date">${cardDateHtml(s)}</div>
+        <div data-subject-time="${s.id}" style="font-size:0.85rem;color:#6b7280;margin-bottom:0.5rem;">⏱️ 總溫習：${formatTime(getSubjectTotalTime(s.id))}</div>
+        <div class="progress-bar"><div class="progress-fill" style="width:${p.percent}%"></div></div>
+        <div class="progress-text">${p.done} / ${p.total} 課題已掌握（${p.percent}%）</div>
+      </div>`;
+  });
+  html += `</div><h2 class="section-title">選修科目（可按自己需要調整）</h2><div class="grid">`;
+  visibleSubjects().filter(s => s.type === "elective").forEach(s => {
+    const p = getSubjectProgress(s);
+    html += `
+      <div class="card subject-card" onclick="openSubject('${s.id}')">
+        <div class="time-badge">${cardTimeHtml(s)}</div>
+        <h3>${s.name} <span class="elective-badge">選修</span></h3>
+        <div class="date">${cardDateHtml(s)}</div>
+        <div data-subject-time="${s.id}" style="font-size:0.85rem;color:#6b7280;margin-bottom:0.5rem;">⏱️ 總溫習：${formatTime(getSubjectTotalTime(s.id))}</div>
+        <div class="progress-bar"><div class="progress-fill" style="width:${p.percent}%"></div></div>
+        <div class="progress-text">${p.done} / ${p.total} 課題已掌握（${p.percent}%）</div>
+      </div>`;
+  });
+  html += `</div>`;
+  main.innerHTML = html;
+}
+
+function renderTimetable() {
+  const main = document.getElementById("main");
+  const sorted = yearDatesPublished() ? [...visibleSubjects()].sort((a, b) => new Date(a.date) - new Date(b.date)) : [...visibleSubjects()];
+  let html = `<h2 class="section-title">${examYear} DSE 筆試時間表（主要科目）</h2>`;
+  if (!yearDatesPublished()) html += `<div class="year-note">⏳ ${examYear} DSE 筆試時間表 HKEAA 仲未公布，所以呢度唔顯示日期同倒數。官方公布之後先會有準確日期。</div>`;
+  html += `<div style="background:#fffbeb;padding:0.75rem 1rem;border-radius:8px;margin-bottom:1rem;font-size:0.9rem;color:#92400e;">
+    📝 注意：英文口試約在 3 月中至下旬；體育、音樂實習另有安排。完整時間表請以 HKEAA 官方為準。
+  </div>`;
+  sorted.forEach(s => {
+    html += `
+      <button type="button" class="timetable-item" onclick="openSubject('${s.id}')" aria-label="打開 ${s.name}">
+        <div>
+          <div class="timetable-date">${yearDatesPublished() ? s.displayDate : "日期尚未公布"}</div>
+          <strong>${s.name}</strong>
+          <div style="font-size:0.85rem;color:#6b7280;">${yearDatesPublished() ? (s.time || s.papers) : "時間尚未公布"}</div>
+        </div>
+        <div class="tt-right">
+          <span class="tt-cd">${yearDatesPublished() ? subjectCdLabel(s) : "尚未公布"}</span>
+          <span class="tt-progress">✅ ${getSubjectProgress(s).done}/${getSubjectProgress(s).total} ›</span>
+        </div>
+      </button>`;
+  });
+  main.innerHTML = html;
+}
+
+function getSubjectTopicsForCount(subject) {
+  if (subject.isMath) return getAllMathTopics();
+  if (subject.isEcon) return getAllEconTopics();
+  if (subject.isChi) return getAllChiTopics();
+  if (subject.isIct) return getAllIctTopics();
+  if (subject.isPhy || subject.isChem || subject.isBio) return getAllScienceTopics(subject);
+  return subject.topics || [];
+}
+
+function getSubjectStatusCounts(subject) {
+  const subProg = loadProgress()[subject.id] || {};
+  const c = { ok: 0, mid: 0, no: 0, none: 0 };
+  getSubjectTopicsForCount(subject).forEach(t => {
+    const st = getTopicState(subProg, subject.id, t.id);
+    if (st === "ok" || st === "mid" || st === "no") c[st]++; else c.none++;
+  });
+  return c;
+}
+
+function renderOverview() {
+  const main = document.getElementById("main");
+  let totalDone = 0, totalTopics = 0;
+  const all = { ok: 0, mid: 0, no: 0, none: 0 };
+  visibleSubjects().forEach(s => {
+    const p = getSubjectProgress(s);
+    totalDone += p.done;
+    totalTopics += p.total;
+    const c = getSubjectStatusCounts(s);
+    all.ok += c.ok; all.mid += c.mid; all.no += c.no; all.none += c.none;
+  });
+  const overall = totalTopics ? Math.round((totalDone / totalTopics) * 100) : 0;
+
+  let html = `
+    <div style="background:white;padding:1.25rem 1rem;border-radius:16px;box-shadow:var(--shadow);text-align:center;margin-bottom:1.25rem;">
+      <div style="font-size:2.5rem;font-weight:700;color:var(--primary);">${overall}%</div>
+      <div style="color:var(--muted);">整體課題掌握進度</div>
+      <div class="progress-bar" style="margin-top:1rem;"><div class="progress-fill" style="width:${overall}%"></div></div>
+      <div style="margin-top:0.5rem;font-size:0.9rem;">${totalDone} / ${totalTopics} 課題</div>
+      <div class="ov-counts"><span class="ov-ok">✅ ${all.ok}</span><span class="ov-mid">🔓 ${all.mid}</span><span class="ov-no">❌ ${all.no}</span><span class="ov-none">未標記 ${all.none}</span></div>
+      <div style="margin-top:0.6rem;font-size:0.88rem;color:#6b7280;">⏱️ 總溫習時間：${formatTime(getAllTotalTime())}</div>
+    </div>
+    <h2 class="section-title">各科進度一覽</h2>
+    <div class="grid">`;
+  visibleSubjects().forEach(s => {
+    const p = getSubjectProgress(s);
+    const c = getSubjectStatusCounts(s);
+    const cd = yearDatesPublished() ? subjectCdLabel(s) : "日期尚未公布";
+    html += `
+      <div class="card ov-card" onclick="openSubject('${s.id}')">
+        <h3>${s.name}</h3>
+        <div class="progress-bar"><div class="progress-fill" style="width:${p.percent}%"></div></div>
+        <div class="progress-text">${p.percent}% · ${p.done}/${p.total}</div>
+        <div class="ov-mini"><span class="ov-ok">✅ ${c.ok}</span><span class="ov-mid">🔓 ${c.mid}</span><span class="ov-no">❌ ${c.no}</span><span class="ov-none">未標記 ${c.none}</span></div>
+        <div class="ov-meta"><span class="ov-cd">${cd}</span><span data-subject-time="${s.id}">⏱️ 總溫習：${formatTime(getSubjectTotalTime(s.id))}</span></div>
+      </div>`;
+  });
+  html += `</div>`;
+  html += `<h2 class="section-title">進度備份</h2>
+    <div class="backup-box">
+      <p>進度會自動儲存喺你部機。如果之後下載新檔案或者轉用 Google Sites，進度可能唔會跟過去，可以先匯出備份，之後再匯入。</p>
+      <div class="backup-actions">
+        <button type="button" onclick="exportBackup()">⬇️ 匯出備份</button>
+        <button type="button" class="secondary" onclick="importBackupFromBox()">⬆️ 匯入備份</button>
+        <input type="file" id="importFile" accept="application/json,.json,.txt" style="display:none" onchange="importBackupFile(this)">
+      </div>
+      <textarea id="backupText" class="backup-text" placeholder="匯出嘅備份文字會顯示喺呢度，可以複製保存；匯入時亦可以將備份文字貼喺呢度再撳「⬆️ 匯入備份」。"></textarea>
+    </div>`;
+  main.innerHTML = html;
+}
+
+function openSubject(id) {
+  window._currentSubjectId = id;
+  window._currentMathSection = null;
+  window._currentMathPaper = null;
+  window._currentEconSection = null;
+  window._currentEconPaper = null;
+  window._currentChiPaper = null;
+  window._currentIctPaper = null;
+  const subject = SUBJECTS.find(s => s.id === id);
+  if (!subject) return;
+  if (!visibleSubjects().some(s => s.id === id)) return;
+  document.getElementById("modalTitle").textContent = subject.name;
+  const progress = loadProgress();
+  const subProg = progress[id] || {};
+
+  let html = `
+    <div style="margin-bottom:1rem;padding:0.75rem;background:#f8fafc;border-radius:8px;">
+      <strong>考試日期：</strong>${modalDateHtml(subject)}<br>
+      <strong>考試時間：</strong>${yearDatesPublished() ? (subject.time || '—') : '尚未公布'}<br>
+      <strong>卷別：</strong>${subject.papers}<br>
+      <span class="status-hint" style="font-size:0.85rem;color:#6b7280;">點擊右邊狀態切換：✅ 識　🔓 唔熟　❌ 唔識</span>
+    </div>
+  `;
+
+  if (subject.isMath && subject.sections) {
+    // First choose Paper 1 or Paper 2
+    html += `<h3 style="margin:1rem 0 0.75rem;color:#1e40af;">選擇 Paper</h3>`;
+    html += `<div style="display:flex;flex-direction:column;gap:0.75rem;">`;
+    html += `
+      <div class="card" style="padding:1rem;cursor:pointer;" onclick="openMathPaper('${id}','paper1')">
+        <h3 style="margin:0 0 0.25rem;">Paper 1</h3>
+        <div style="color:#6b7280;font-size:0.9rem;">長題（A1 / A2 / B1）</div>
+      </div>
+      <div class="card" style="padding:1rem;cursor:pointer;" onclick="openMathPaper('${id}','paper2')">
+        <h3 style="margin:0 0 0.25rem;">Paper 2</h3>
+        <div style="color:#6b7280;font-size:0.9rem;">多項選擇（課題與 Paper 1 同步）</div>
+      </div>`;
+    html += `</div>`;
+  } else if (subject.isEcon && subject.sections) {
+    html += `<h3 style="margin:1rem 0 0.75rem;color:#1e40af;">選擇 Paper</h3>`;
+    html += `<div style="display:flex;flex-direction:column;gap:0.75rem;">`;
+    html += `
+      <div class="card" style="padding:1rem;cursor:pointer;" onclick="openEconPaper('${id}','paper1')">
+        <h3 style="margin:0 0 0.25rem;">Paper 1</h3>
+        <div style="color:#6b7280;font-size:0.9rem;">多項選擇（Book 1 總結 + Book 2 / 5 / 6）</div>
+      </div>
+      <div class="card" style="padding:1rem;cursor:pointer;" onclick="openEconPaper('${id}','paper2')">
+        <h3 style="margin:0 0 0.25rem;">Paper 2</h3>
+        <div style="color:#6b7280;font-size:0.9rem;">短題 + 長題（課題與 Paper 1 同步）</div>
+      </div>`;
+    html += `</div>`;
+  } else if (subject.isChi && subject.sections) {
+    html += `<h3 style="margin:1rem 0 0.75rem;color:#1e40af;">選擇卷別</h3>`;
+    html += `<div style="display:flex;flex-direction:column;gap:0.75rem;">`;
+    html += `
+      <div class="card" style="padding:1rem;cursor:pointer;" onclick="openChiPaper('${id}','paper1')">
+        <h3 style="margin:0 0 0.25rem;">卷一 閱讀能力</h3>
+        <div style="color:#6b7280;font-size:0.9rem;">指定範文（可背）+ 能力題</div>
+      </div>
+      <div class="card" style="padding:1rem;cursor:pointer;" onclick="openChiPaper('${id}','paper2')">
+        <h3 style="margin:0 0 0.25rem;">卷二 寫作能力</h3>
+        <div style="color:#6b7280;font-size:0.9rem;">可背 + 不可背</div>
+      </div>`;
+    html += `</div>`;
+  } else if (subject.isIct && subject.sections) {
+    html += `<h3 style="margin:1rem 0 0.75rem;color:#1e40af;">選擇 Paper</h3>`;
+    html += `<div style="display:flex;flex-direction:column;gap:0.75rem;">`;
+    html += `
+      <div class="card" style="padding:1rem;cursor:pointer;" onclick="openIctPaper('${id}','paper1')">
+        <h3 style="margin:0 0 0.25rem;">Paper 1</h3>
+        <div style="color:#6b7280;font-size:0.9rem;">單元 A–E</div>
+      </div>
+      <div class="card" style="padding:1rem;cursor:pointer;" onclick="openIctPaper('${id}','paper2')">
+        <h3 style="margin:0 0 0.25rem;">Paper 2</h3>
+        <div style="color:#6b7280;font-size:0.9rem;">選修（三選二）</div>
+      </div>`;
+    html += `</div>`;
+  } else if (subject.isPhy || subject.isChem || subject.isBio) {
+    // Directly show the detailed topics
+    openScienceSubject(subject.id);
+    return;
+  } else {
+    // Fallback for other subjects (simple check for now)
+    (subject.topics || []).forEach(t => {
+      const state = getTopicState(subProg, id, t.id);
+      html += `
+        <div class="topic ${rowClass(state)}" data-state="${state || "none"}">
+          <div class="topic-text">
+            <div>${t.name}</div>
+            <div class="sub">${t.sub || ""}</div>
+          </div>
+          ${getStatusButtons(id, t.id, state)}
+        </div>`;
+    });
+  }
+
+  document.getElementById("modalBody").innerHTML = html;
+  document.getElementById("modalOverlay").classList.add("show");
+  syncNavHistory();
+  setupTopicFilters();
+  setupTopicSearch();
+  setupBreadcrumb();
+}
+
+function openEconPaper(subjectId, paperKey) {
+  window._currentSubjectId = subjectId;
+  window._currentEconPaper = paperKey;
+  window._currentEconSection = null;
+  const subject = SUBJECTS.find(s => s.id === subjectId);
+  if (!subject) return;
+
+  if (paperKey === "paper1") {
+    openEconPaper1(subjectId);
+  } else if (paperKey === "paper2") {
+    openEconPaper2(subjectId);
+  }
+}
+
+function openEconPaper1(subjectId) {
+  window._currentSubjectId = subjectId;
+  window._currentEconPaper = "paper1";
+  const subject = SUBJECTS.find(s => s.id === subjectId);
+  if (!subject) return;
+
+  document.getElementById("modalTitle").textContent = "經濟 · Paper 1";
+  const progress = loadProgress();
+  const subProg = progress[subjectId] || {};
+
+  let html = `
+    <div style="margin-bottom:1rem;">
+      <button onclick="openSubject('${subjectId}')" style="background:#f1f5f9;border:none;padding:0.4rem 0.8rem;border-radius:8px;cursor:pointer;font-weight:500;">← 返回選擇 Paper</button>
+    </div>
+    <div style="margin-bottom:1rem;padding:0.75rem;background:#f8fafc;border-radius:8px;">
+      <strong>考試日期：</strong>${modalDateHtml(subject)}<br>
+      <span class="status-hint" style="font-size:0.85rem;color:#6b7280;">點擊右邊狀態切換：✅ 識　🔓 唔熟　❌ 唔識</span>
+    </div>
+  `;
+
+  Object.values(subject.sections.paper1.sections).forEach(sec => {
+    html += `<h3 style="margin:1.25rem 0 0.5rem;color:#1e40af;">${sec.name}</h3>`;
+    sec.groups.forEach(group => {
+      group.topics.forEach(t => {
+        const state = getTopicState(subProg, subjectId, t.id);
+        const okCls = state === "ok" ? "active" : "";
+        const midCls = state === "mid" ? "active" : "";
+        const noCls = state === "no" ? "active" : "";
+        const rowCls = rowClass(state); const rowState = state || "none";
+        html += `
+          <div class="topic ${rowCls}" data-state="${rowState}" style="align-items:center;">
+            <div style="flex:1;">
+              <div>${t.name}</div>
+              ${t.sub ? `<div class="sub">${t.sub}</div>` : ""}
+            </div>
+            ${getStatusButtons(subjectId, t.id, state)}
+          </div>`;
+      });
+    });
+  });
+
+  document.getElementById("modalBody").innerHTML = html;
+  document.getElementById("modalOverlay").classList.add("show");
+  syncNavHistory();
+  setupTopicFilters();
+  setupTopicSearch();
+  setupBreadcrumb();
+}
+
+function openEconPaper2(subjectId) {
+  window._currentSubjectId = subjectId;
+  window._currentEconPaper = "paper2";
+  const subject = SUBJECTS.find(s => s.id === subjectId);
+  if (!subject) return;
+  const paper2 = subject.sections.paper2;
+
+  document.getElementById("modalTitle").textContent = "經濟 · Paper 2";
+  const progress = loadProgress();
+  const subProg = progress[subjectId] || {};
+
+  let html = `
+    <div style="margin-bottom:1rem;">
+      <button onclick="openSubject('${subjectId}')" style="background:#f1f5f9;border:none;padding:0.4rem 0.8rem;border-radius:8px;cursor:pointer;font-weight:500;">← 返回選擇 Paper</button>
+    </div>
+    <div style="margin-bottom:1rem;padding:0.75rem;background:#f8fafc;border-radius:8px;">
+      <strong>考試日期：</strong>${modalDateHtml(subject)}<br>
+      <span style="font-size:0.85rem;color:#6b7280;">相同課題已與 Paper 1 同步。點擊右邊狀態切換：✅ 識　🔓 唔熟　❌ 唔識</span>
+    </div>
+  `;
+
+  paper2.groups.forEach(group => {
+    html += `<h3 style="margin:1.25rem 0 0.5rem;color:#1e40af;">${group.name}</h3>`;
+    group.topics.forEach(t => {
+      const state = getTopicState(subProg, subjectId, t.id);
+      const okCls = state === "ok" ? "active" : "";
+      const midCls = state === "mid" ? "active" : "";
+      const noCls = state === "no" ? "active" : "";
+      const rowCls = rowClass(state); const rowState = state || "none";
+      html += `
+        <div class="topic ${rowCls}" data-state="${rowState}" style="align-items:center;">
+          <div style="flex:1;">
+            <div>${t.name}</div>
+            ${t.sub ? `<div class="sub">${t.sub}</div>` : ""}
+          </div>
+          ${getStatusButtons(subjectId, t.id, state)}
+        </div>`;
+    });
+  });
+
+  document.getElementById("modalBody").innerHTML = html;
+  document.getElementById("modalOverlay").classList.add("show");
+  syncNavHistory();
+  setupTopicFilters();
+  setupTopicSearch();
+  setupBreadcrumb();
+}
+
+function openEconSection(subjectId, secKey) {
+  window._currentEconSection = secKey;
+  const subject = SUBJECTS.find(s => s.id === subjectId);
+  if (!subject) return;
+  const sec = subject.sections.paper1.sections[secKey];
+  if (!sec) return;
+
+  document.getElementById("modalTitle").textContent = `經濟 · Paper 1 · ${sec.name}`;
+  const progress = loadProgress();
+  const subProg = progress[subjectId] || {};
+
+  let html = `
+    <div style="margin-bottom:1rem;">
+      <button onclick="openEconPaper('${subjectId}','paper1')" style="background:#f1f5f9;border:none;padding:0.4rem 0.8rem;border-radius:8px;cursor:pointer;font-weight:500;">← 返回選擇</button>
+    </div>
+    <div style="margin-bottom:1rem;padding:0.75rem;background:#f8fafc;border-radius:8px;">
+      <strong>考試日期：</strong>${modalDateHtml(subject)}<br>
+      <span class="status-hint" style="font-size:0.85rem;color:#6b7280;">點擊右邊狀態切換：✅ 識　🔓 唔熟　❌ 唔識</span>
+    </div>
+  `;
+
+  sec.groups.forEach(group => {
+    html += `<div style="margin:0.75rem 0 0.25rem;font-weight:600;color:#374151;">${group.name}</div>`;
+    group.topics.forEach(t => {
+      const state = getTopicState(subProg, subjectId, t.id);
+      const okCls = state === "ok" ? "active" : "";
+      const midCls = state === "mid" ? "active" : "";
+      const noCls = state === "no" ? "active" : "";
+      const rowCls = rowClass(state); const rowState = state || "none";
+      html += `
+        <div class="topic ${rowCls}" data-state="${rowState}" style="align-items:center;">
+          <div style="flex:1;">
+            <div>${t.name}</div>
+            ${t.sub ? `<div class="sub">${t.sub}</div>` : ""}
+          </div>
+          ${getStatusButtons(subjectId, t.id, state)}
+        </div>`;
+    });
+  });
+
+  document.getElementById("modalBody").innerHTML = html;
+  document.getElementById("modalOverlay").classList.add("show");
+  syncNavHistory();
+  setupTopicFilters();
+  setupTopicSearch();
+  setupBreadcrumb();
+}
+
+function openMathPaper(subjectId, paperKey) {
+  window._currentSubjectId = subjectId;
+  window._currentMathPaper = paperKey;
+  window._currentMathSection = null;
+  const subject = SUBJECTS.find(s => s.id === subjectId);
+  if (!subject) return;
+
+  if (paperKey === "paper1") {
+    // Show A1 A2 B1 selector
+    document.getElementById("modalTitle").textContent = "數學 · Paper 1";
+    let html = `
+      <div style="margin-bottom:1rem;">
+        <button onclick="openSubject('${subjectId}')" style="background:#f1f5f9;border:none;padding:0.4rem 0.8rem;border-radius:8px;cursor:pointer;font-weight:500;">← 返回選擇 Paper</button>
+      </div>
+      <h3 style="margin:1rem 0 0.75rem;color:#1e40af;">選擇部分</h3>
+      <div style="display:flex;flex-direction:column;gap:0.75rem;">`;
+    ["A1", "A2", "B1"].forEach(secKey => {
+      const sec = subject.sections.paper1.sections[secKey];
+      if (!sec) return;
+      const topicCount = sec.groups.reduce((sum, g) => sum + g.topics.length, 0);
+      html += `
+        <div class="card" style="padding:1rem;cursor:pointer;" onclick="openMathSection('${subjectId}','${secKey}')">
+          <h3 style="margin:0 0 0.25rem;">${sec.name}</h3>
+          <div style="color:#6b7280;font-size:0.9rem;">${topicCount} 個課題</div>
+        </div>`;
+    });
+    html += `</div>`;
+    document.getElementById("modalBody").innerHTML = html;
+    syncNavHistory();
+    setupTopicFilters();
+    setupTopicSearch();
+    setupBreadcrumb();
+  } else if (paperKey === "paper2") {
+    openMathPaper2(subjectId);
+  }
+}
+
+function openMathPaper2(subjectId) {
+  window._currentSubjectId = subjectId;
+  window._currentMathPaper = "paper2";
+  const subject = SUBJECTS.find(s => s.id === subjectId);
+  if (!subject) return;
+  const paper2 = subject.sections.paper2;
+
+  document.getElementById("modalTitle").textContent = "數學 · Paper 2";
+  const progress = loadProgress();
+  const subProg = progress[subjectId] || {};
+
+  let html = `
+    <div style="margin-bottom:1rem;">
+      <button onclick="openSubject('${subjectId}')" style="background:#f1f5f9;border:none;padding:0.4rem 0.8rem;border-radius:8px;cursor:pointer;font-weight:500;">← 返回選擇 Paper</button>
+    </div>
+    <div style="margin-bottom:1rem;padding:0.75rem;background:#f8fafc;border-radius:8px;">
+      <strong>考試日期：</strong>${modalDateHtml(subject)}<br>
+      <span style="font-size:0.85rem;color:#6b7280;">相同課題已與 Paper 1 同步。點擊右邊狀態切換：✅ 識　🔓 唔熟　❌ 唔識</span>
+    </div>
+  `;
+
+  paper2.groups.forEach(group => {
+    html += `<div style="margin:0.75rem 0 0.25rem;font-weight:600;color:#374151;">${group.name}</div>`;
+    group.topics.forEach(t => {
+      const state = getTopicState(subProg, subjectId, t.id);
+      const okCls = state === "ok" ? "active" : "";
+      const midCls = state === "mid" ? "active" : "";
+      const noCls = state === "no" ? "active" : "";
+      const rowCls = rowClass(state); const rowState = state || "none";
+      html += `
+        <div class="topic ${rowCls}" data-state="${rowState}" style="align-items:center;">
+          <div style="flex:1;">
+            <div>${t.name}</div>
+            ${t.sub ? `<div class="sub">${t.sub}</div>` : ""}
+          </div>
+          ${getStatusButtons(subjectId, t.id, state)}
+        </div>`;
+    });
+  });
+
+  document.getElementById("modalBody").innerHTML = html;
+  document.getElementById("modalOverlay").classList.add("show");
+  syncNavHistory();
+  setupTopicFilters();
+  setupTopicSearch();
+  setupBreadcrumb();
+}
+
+function openIctPaper(subjectId, paperKey) {
+  window._currentSubjectId = subjectId;
+  window._currentIctPaper = paperKey;
+  const subject = SUBJECTS.find(s => s.id === subjectId);
+  if (!subject) return;
+  const paper = subject.sections[paperKey];
+  if (!paper) return;
+
+  document.getElementById("modalTitle").textContent = `資訊及通訊科技 · ${paper.name}`;
+  const progress = loadProgress();
+  const subProg = progress[subjectId] || {};
+
+  let html = `
+    <div style="margin-bottom:1rem;">
+      <button onclick="openSubject('${subjectId}')" style="background:#f1f5f9;border:none;padding:0.4rem 0.8rem;border-radius:8px;cursor:pointer;font-weight:500;">← 返回選擇 Paper</button>
+    </div>
+    <div style="margin-bottom:1rem;padding:0.75rem;background:#f8fafc;border-radius:8px;">
+      <strong>考試日期：</strong>${modalDateHtml(subject)}<br>
+      <span class="status-hint" style="font-size:0.85rem;color:#6b7280;">點擊右邊狀態切換：✅ 識　🔓 唔熟　❌ 唔識</span>
+    </div>
+  `;
+
+  paper.groups.forEach(group => {
+    html += `<h3 style="margin:1.25rem 0 0.5rem;color:#1e40af;">${group.name}</h3>`;
+    group.topics.forEach(t => {
+      const state = getTopicState(subProg, subjectId, t.id);
+      const okCls = state === "ok" ? "active" : "";
+      const midCls = state === "mid" ? "active" : "";
+      const noCls = state === "no" ? "active" : "";
+      const rowCls = rowClass(state); const rowState = state || "none";
+      html += `
+        <div class="topic ${rowCls}" data-state="${rowState}" style="align-items:center;">
+          <div style="flex:1;">
+            <div>${t.name}</div>
+            ${t.sub ? `<div class="sub">${t.sub}</div>` : ""}
+          </div>
+          ${getStatusButtons(subjectId, t.id, state)}
+        </div>`;
+    });
+  });
+
+  document.getElementById("modalBody").innerHTML = html;
+  document.getElementById("modalOverlay").classList.add("show");
+  syncNavHistory();
+  setupTopicFilters();
+  setupTopicSearch();
+  setupBreadcrumb();
+}
+
+function openChiPaper(subjectId, paperKey) {
+  window._currentSubjectId = subjectId;
+  window._currentChiPaper = paperKey;
+  const subject = SUBJECTS.find(s => s.id === subjectId);
+  if (!subject) return;
+  const paper = subject.sections[paperKey];
+  if (!paper) return;
+
+  document.getElementById("modalTitle").textContent = `中國語文 · ${paper.name}`;
+  const progress = loadProgress();
+  const subProg = progress[subjectId] || {};
+
+  let html = `
+    <div style="margin-bottom:1rem;">
+      <button onclick="openSubject('${subjectId}')" style="background:#f1f5f9;border:none;padding:0.4rem 0.8rem;border-radius:8px;cursor:pointer;font-weight:500;">← 返回選擇卷別</button>
+    </div>
+    <div style="margin-bottom:1rem;padding:0.75rem;background:#f8fafc;border-radius:8px;">
+      <strong>考試日期：</strong>${modalDateHtml(subject)}<br>
+      <span class="status-hint" style="font-size:0.85rem;color:#6b7280;">點擊右邊狀態切換：✅ 識　🔓 唔熟　❌ 唔識</span>
+    </div>
+  `;
+
+  paper.groups.forEach(group => {
+    html += `<h3 style="margin:1.25rem 0 0.5rem;color:#1e40af;">${group.name}</h3>`;
+    group.topics.forEach(t => {
+      const state = getTopicState(subProg, subjectId, t.id);
+      const okCls = state === "ok" ? "active" : "";
+      const midCls = state === "mid" ? "active" : "";
+      const noCls = state === "no" ? "active" : "";
+      const rowCls = rowClass(state); const rowState = state || "none";
+      html += `
+        <div class="topic ${rowCls}" data-state="${rowState}" style="align-items:center;">
+          <div style="flex:1;">
+            <div>${t.name}</div>
+            ${t.sub ? `<div class="sub">${t.sub}</div>` : ""}
+          </div>
+          ${getStatusButtons(subjectId, t.id, state)}
+        </div>`;
+    });
+  });
+
+  document.getElementById("modalBody").innerHTML = html;
+  document.getElementById("modalOverlay").classList.add("show");
+  syncNavHistory();
+  setupTopicFilters();
+  setupTopicSearch();
+  setupBreadcrumb();
+}
+
+function openScienceSubject(subjectId) {
+  const subject = SUBJECTS.find(s => s.id === subjectId);
+  if (!subject) return;
+  const paper = subject.sections.main;
+
+  document.getElementById("modalTitle").textContent = subject.name;
+  const progress = loadProgress();
+  const subProg = progress[subjectId] || {};
+
+  let html = `
+    <div style="margin-bottom:1rem;">
+      <button onclick="closeModal()" style="background:#f1f5f9;border:none;padding:0.4rem 0.8rem;border-radius:8px;cursor:pointer;font-weight:500;">← 返回主頁</button>
+    </div>
+    <div style="margin-bottom:1rem;padding:0.75rem;background:#f8fafc;border-radius:8px;">
+      <strong>考試日期：</strong>${modalDateHtml(subject)}<br>
+      <span class="status-hint" style="font-size:0.85rem;color:#6b7280;">點擊右邊狀態切換：✅ 識　🔓 唔熟　❌ 唔識</span>
+    </div>
+  `;
+
+  paper.groups.forEach(group => {
+    html += `<h3 style="margin:1.25rem 0 0.5rem;color:#1e40af;">${group.name}</h3>`;
+    group.topics.forEach(t => {
+      const state = getTopicState(subProg, subjectId, t.id);
+      const okCls = state === "ok" ? "active" : "";
+      const midCls = state === "mid" ? "active" : "";
+      const noCls = state === "no" ? "active" : "";
+      const rowCls = rowClass(state); const rowState = state || "none";
+      html += `
+        <div class="topic ${rowCls}" data-state="${rowState}" style="align-items:center;">
+          <div style="flex:1;">
+            <div>${t.name}</div>
+            ${t.sub ? `<div class="sub">${t.sub}</div>` : ""}
+          </div>
+          ${getStatusButtons(subjectId, t.id, state)}
+        </div>`;
+    });
+  });
+
+  document.getElementById("modalBody").innerHTML = html;
+  document.getElementById("modalOverlay").classList.add("show");
+  syncNavHistory();
+  setupTopicFilters();
+  setupTopicSearch();
+  setupBreadcrumb();
+}
+
+function setStatus(subjectId, topicId, status) {
+  const progress = loadProgress();
+  if (!progress[subjectId]) progress[subjectId] = {};
+  const sub = progress[subjectId];
+  const t = findTopicById(subjectId, topicId);
+  const ids = (t && t.links && t.links.length) ? t.links.concat([topicId]) : [topicId];
+  if (getTopicState(sub, subjectId, topicId) === status) {
+    ids.forEach(id => delete sub[id]);
+  } else {
+    ids.forEach(id => sub[id] = status);
+  }
+  saveProgress(progress);
+
+  // 更新主頁進度，但唔好將「考試時間表」／「總覽」換走
+  refreshMainView();
+
+  const currentPaper = window._currentMathPaper || window._currentEconPaper || window._currentChiPaper || window._currentIctPaper || null;
+  const currentSec = window._currentMathSection || window._currentEconSection || null;
+
+  if (currentPaper === "paper2") {
+    if (window._currentEconPaper === "paper2") openEconPaper2(subjectId);
+    else if (window._currentChiPaper === "paper2") openChiPaper(subjectId, "paper2");
+    else if (window._currentIctPaper === "paper2") openIctPaper(subjectId, "paper2");
+    else openMathPaper2(subjectId);
+  } else if (currentSec) {
+    if (window._currentEconSection) openEconSection(subjectId, currentSec);
+    else openMathSection(subjectId, currentSec);
+  } else if (currentPaper === "paper1") {
+    if (window._currentEconPaper === "paper1") openEconPaper1(subjectId);
+    else if (window._currentChiPaper === "paper1") openChiPaper(subjectId, "paper1");
+    else if (window._currentIctPaper === "paper1") openIctPaper(subjectId, "paper1");
+    else openMathPaper(subjectId, "paper1");
+  } else if (["phy","chem","bio"].includes(subjectId)) {
+    openScienceSubject(subjectId);
+  } else {
+    openSubject(subjectId);
+  }
+}
+
+function openMathSection(subjectId, secKey) {
+  window._currentSubjectId = subjectId;
+  window._currentMathSection = secKey;
+  const subject = SUBJECTS.find(s => s.id === subjectId);
+  if (!subject) return;
+  const sec = subject.sections.paper1.sections[secKey];
+  if (!sec) return;
+
+  document.getElementById("modalTitle").textContent = `數學 · Paper 1 · ${sec.name}`;
+  const progress = loadProgress();
+  const subProg = progress[subjectId] || {};
+
+  let html = `
+    <div style="margin-bottom:1rem;">
+      <button onclick="openMathPaper('${subjectId}','paper1')" style="background:#f1f5f9;border:none;padding:0.4rem 0.8rem;border-radius:8px;cursor:pointer;font-weight:500;">← 返回選擇 A1 / A2 / B1</button>
+    </div>
+    <div style="margin-bottom:1rem;padding:0.75rem;background:#f8fafc;border-radius:8px;">
+      <strong>考試日期：</strong>${modalDateHtml(subject)}<br>
+      <span class="status-hint" style="font-size:0.85rem;color:#6b7280;">點擊右邊狀態切換：✅ 識　🔓 唔熟　❌ 唔識</span>
+    </div>
+  `;
+
+  sec.groups.forEach(group => {
+    html += `<div style="margin:0.75rem 0 0.25rem;font-weight:600;color:#374151;">${group.name}</div>`;
+    group.topics.forEach(t => {
+      const state = getTopicState(subProg, subjectId, t.id);
+      const okCls = state === "ok" ? "active" : "";
+      const midCls = state === "mid" ? "active" : "";
+      const noCls = state === "no" ? "active" : "";
+      const rowCls = rowClass(state); const rowState = state || "none";
+      html += `
+        <div class="topic ${rowCls}" data-state="${rowState}" style="align-items:center;">
+          <div style="flex:1;">
+            <div>${t.name}</div>
+            ${t.sub ? `<div class="sub">${t.sub}</div>` : ""}
+          </div>
+          ${getStatusButtons(subjectId, t.id, state)}
+        </div>`;
+    });
+  });
+
+  document.getElementById("modalBody").innerHTML = html;
+  document.getElementById("modalOverlay").classList.add("show");
+  syncNavHistory();
+  setupTopicFilters();
+  setupTopicSearch();
+  setupBreadcrumb();
+}
+
+function toggleTopic(subjectId, topicId, checked) {
+  const progress = loadProgress();
+  if (!progress[subjectId]) progress[subjectId] = {};
+  progress[subjectId][topicId] = checked;
+  saveProgress(progress);
+  // Refresh current view if needed
+  const active = document.querySelector("nav button.active");
+  if (active) {
+    const view = active.dataset.view;
+    if (view === "subjects") renderSubjects();
+    else if (view === "overview") renderOverview();
+  }
+}
+
+function refreshMainView() {
+  const active = document.querySelector("nav button.active");
+  const view = active ? active.dataset.view : "subjects";
+  if (view === "overview") renderOverview();
+  else if (view === "timetable") renderTimetable();
+  else if (view === "friends") renderFriends();
+  else renderSubjects();
+}
+
+// 手機返回手勢／瀏覽器返回：彈出視窗開住時，返回上一層或者關閉視窗，唔會離開成頁
+let navKeys = [];
+let navSyncing = false;
+function currentViewKey() {
+  if (!document.getElementById("modalOverlay").classList.contains("show")) return null;
+  const sid = window._currentSubjectId;
+  const s = SUBJECTS.find(x => x.id === sid);
+  if (!s) return null;
+  let k = sid;
+  if (s.isMath) {
+    if (window._currentMathSection) k += "/paper1/" + window._currentMathSection;
+    else if (window._currentMathPaper) k += "/" + window._currentMathPaper;
+  } else if (s.isEcon) {
+    if (window._currentEconPaper) k += "/" + window._currentEconPaper;
+  } else if (s.isChi) {
+    if (window._currentChiPaper) k += "/" + window._currentChiPaper;
+  } else if (s.isIct) {
+    if (window._currentIctPaper) k += "/" + window._currentIctPaper;
+  }
+  return k;
+}
+function showViewKey(k) {
+  const p = k.split("/");
+  const sid = p[0];
+  const s = SUBJECTS.find(x => x.id === sid);
+  if (!s || p.length === 1) { openSubject(sid); return; }
+  if (s.isMath) {
+    if (p[2]) openMathSection(sid, p[2]);
+    else if (p[1] === "paper2") openMathPaper2(sid);
+    else openMathPaper(sid, "paper1");
+  } else if (s.isEcon) {
+    if (p[1] === "paper2") openEconPaper2(sid); else openEconPaper1(sid);
+  } else if (s.isChi) openChiPaper(sid, p[1]);
+  else if (s.isIct) openIctPaper(sid, p[1]);
+  else openSubject(sid);
+}
+function syncNavHistory() {
+  if (navSyncing) return;
+  const k = currentViewKey();
+  if (!k) return;
+  const top = navKeys[navKeys.length - 1];
+  if (k === top) return; // 只係重新繪製（例如改狀態）
+  if (navKeys.length >= 2 && navKeys[navKeys.length - 2] === k) {
+    // 撳咗頁面入面嘅「返回」掣：同步退返 history
+    navKeys.pop();
+    if (history.state && history.state.scl) { navSyncing = true; history.back(); }
+    return;
+  }
+  navKeys.push(k);
+  try { history.pushState({ scl: navKeys.length }, ""); } catch (e) {}
+}
+window.addEventListener("popstate", e => {
+  if (navSyncing) { navSyncing = false; return; }
+  if (!navKeys.length) return;
+  const depth = e.state && e.state.scl ? e.state.scl : 0;
+  if (navKeys.length - depth > 1) {
+    navKeys = navKeys.slice(0, depth);
+    navSyncing = true;
+    if (navKeys.length) showViewKey(navKeys[navKeys.length - 1]);
+    else { document.getElementById("modalOverlay").classList.remove("show"); refreshMainView(); }
+    navSyncing = false;
+    return;
+  }
+  navKeys.pop();
+  navSyncing = true;
+  if (navKeys.length) showViewKey(navKeys[navKeys.length - 1]);
+  else {
+    document.getElementById("modalOverlay").classList.remove("show");
+    refreshMainView();
+  }
+  navSyncing = false;
+});
+
+// 課題頁篩選：全部 / ✅ / 🔓 / ❌ / 未標記（只係隱藏，唔會改資料）
+let topicFilter = "all";
+let topicFilterView = null;
+function setupTopicFilters() {
+  const body = document.getElementById("modalBody");
+  const rows = Array.from(body.querySelectorAll(".topic[data-state]"));
+  if (!rows.length) return;
+  const view = currentViewKey();
+  if (view !== topicFilterView) { topicFilter = "all"; topicFilterView = view; }
+  const counts = { all: rows.length, ok: 0, mid: 0, no: 0, none: 0 };
+  rows.forEach(r => { counts[r.dataset.state] = (counts[r.dataset.state] || 0) + 1; });
+  const bar = document.createElement("div");
+  bar.className = "topic-filters";
+  bar.setAttribute("role", "group");
+  bar.setAttribute("aria-label", "篩選課題");
+  const defs = [["all", "全部"], ["ok", "✅"], ["mid", "🔓"], ["no", "❌"], ["none", "未標記"]];
+  bar.innerHTML = defs.map(([k, label]) => `<button type="button" data-filter="${k}" class="${topicFilter === k ? "active" : ""}">${label} ${counts[k]}</button>`).join("");
+  bar.addEventListener("click", e => {
+    const b = e.target.closest("button[data-filter]");
+    if (!b) return;
+    topicFilter = b.dataset.filter;
+    bar.querySelectorAll("button").forEach(x => x.classList.toggle("active", x === b));
+    applyTopicFilter();
+  });
+  rows[0].parentNode.insertBefore(bar, rows[0]);
+  // 放喺第一個課題之前，但如果前面係分組標題就放喺標題之前
+  let anchor = rows[0];
+  let prev = bar.previousElementSibling;
+  while (prev && isGroupHeading(prev)) { anchor = prev; prev = prev.previousElementSibling; }
+  if (anchor !== rows[0]) anchor.parentNode.insertBefore(bar, anchor);
+  applyTopicFilter();
+}
+function isGroupHeading(el) {
+  return /^H[34]$/.test(el.tagName) || (el.tagName === "DIV" && /font-weight:600/.test(el.getAttribute("style") || ""));
+}
+function applyTopicFilter() {
+  const body = document.getElementById("modalBody");
+  const rows = Array.from(body.querySelectorAll(".topic[data-state]"));
+  let shown = 0;
+  rows.forEach(r => {
+    const q = topicSearch.trim().toLowerCase();
+    const show = (topicFilter === "all" || r.dataset.state === topicFilter) && (!q || r.textContent.toLowerCase().includes(q));
+    r.style.display = show ? "" : "none";
+    if (show) shown++;
+  });
+  // 冇課題顯示嘅分組標題都收埋
+  Array.from(body.children).forEach(el => {
+    if (!isGroupHeading(el)) return;
+    let n = el.nextElementSibling, any = false, hasRows = false;
+    while (n && !isGroupHeading(n)) {
+      if (n.matches(".topic[data-state]")) { hasRows = true; if (n.style.display !== "none") any = true; }
+      n = n.nextElementSibling;
+    }
+    if (hasRows) el.style.display = any ? "" : "none";
+  });
+  let empty = body.querySelector(".filter-empty");
+  if (!shown) {
+    if (!empty) { empty = document.createElement("div"); empty.className = "filter-empty"; empty.textContent = "冇符合嘅課題"; body.appendChild(empty); }
+  } else if (empty) empty.remove();
+}
+
+function exportBackup() {
+  checkpointTimer();
+  const data = { app: "dse-study-check-list", version: 1, exportedAt: new Date().toISOString(), progress: loadProgress(), studytime: loadStudyTime() };
+  const text = JSON.stringify(data);
+  const box = document.getElementById("backupText");
+  if (box) { box.value = text; }
+  let downloaded = false;
+  try {
+    if (window.self === window.top) {
+      const blob = new Blob([text], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "dse-scl-backup-" + new Date().toISOString().slice(0, 10) + ".json";
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+      downloaded = true;
+    }
+  } catch (e) {}
+  if (box) { box.focus(); box.select(); }
+  showSaveToast(downloaded ? "已匯出備份，下面文字亦可以複製 ✓" : "請複製下面嘅備份文字保存");
+}
+function applyBackupText(text) {
+  let data;
+  try { data = JSON.parse(text); } catch (e) { alert("備份格式唔啱，請確認貼上完整嘅備份文字"); return; }
+  if (!data || typeof data !== "object") { alert("備份格式唔啱"); return; }
+  if (data.type === "dse-scl-friend-snapshot") { alert("呢個係好友分享文字，唔係備份。請喺「好友」分頁用「匯入朋友進度」。你嘅資料冇改動。"); return; }
+  const prog = data.progress && typeof data.progress === "object" ? data.progress : (data.app ? null : data);
+  if (!prog) { alert("備份入面冇進度資料"); return; }
+  if (!confirm("匯入會取代而家嘅進度，確定嗎？")) return;
+  try {
+    localStorage.setItem(activeProgressKey(), JSON.stringify(prog));
+    if (data.studytime && typeof data.studytime === "object") localStorage.setItem(activeTimeKey(), JSON.stringify(data.studytime));
+  } catch (e) { alert("儲存失敗，請確認瀏覽器允許本地儲存"); return; }
+  updateCountdown();
+  refreshMainView();
+  showSaveToast("已匯入備份 ✓");
+}
+function importBackupFile(input) {
+  const f = input.files && input.files[0];
+  if (!f) return;
+  const reader = new FileReader();
+  reader.onload = () => applyBackupText(String(reader.result || ""));
+  reader.readAsText(f);
+  input.value = "";
+}
+function importBackupFromBox() {
+  const box = document.getElementById("backupText");
+  const text = box ? box.value.trim() : "";
+  if (text) applyBackupText(text);
+  else document.getElementById("importFile").click();
+}
+
+// 麵包屑：顯示而家位置，撳上一層可以直接跳返去
+function crumbItems() {
+  return navKeys.map((k, i) => {
+    const p = k.split("/");
+    const s = SUBJECTS.find(x => x.id === p[0]);
+    let label = s ? s.name : p[0];
+    if (p.length === 2) label = (s && s.isChi) ? (p[1] === "paper1" ? "卷一" : "卷二") : (p[1] === "paper1" ? "Paper 1" : "Paper 2");
+    if (p.length === 3) label = p[2];
+    return { label, index: i };
+  });
+}
+// Round 6: 課題頁嘅考試資料框收成一行（保留日期、倒數同 Paper 2 同步提示）
+function compactTopicInfo() {
+  const body = document.getElementById("modalBody");
+  if (!body.querySelector(".topic")) return;
+  body.querySelectorAll('div[style*="background:#f8fafc"]').forEach(box => {
+    if (box.querySelector("strong") && box.textContent.includes("考試日期")) box.classList.add("info-slim");
+  });
+}
+
+function setupBreadcrumb() {
+  compactTopicInfo();
+  const body = document.getElementById("modalBody");
+  if (!document.getElementById("modalOverlay").classList.contains("show") || !navKeys.length) return;
+  const old = body.querySelector(".crumbs");
+  if (old) {
+    const oldBack = old.querySelector(".crumb-back");
+    if (oldBack) {
+      // 保留已併入麵包屑嘅返回掣，稍後再放返入新麵包屑
+      oldBack.classList.remove("crumb-back");
+      body.appendChild(oldBack);
+      oldBack.dataset.restoreBack = "1";
+      oldBack.style.display = "none";
+    }
+    old.remove();
+  }
+  const nav = document.createElement("nav");
+  nav.className = "crumbs";
+  nav.setAttribute("aria-label", "位置");
+  const items = crumbItems();
+  let html = `<button type="button" class="crumb-home" data-crumb="home">🏠 主頁</button>`;
+  items.forEach((it, i) => {
+    html += `<span class="crumb-sep">›</span>`;
+    html += i === items.length - 1 ? `<span class="crumb-current">${it.label}</span>` : `<button type="button" data-crumb="${it.index}">${it.label}</button>`;
+  });
+  nav.innerHTML = html;
+  nav.addEventListener("click", e => {
+    const b = e.target.closest("button[data-crumb]");
+    if (!b) return;
+    if (b.dataset.crumb === "home") { closeModal(); return; }
+    const target = Number(b.dataset.crumb);
+    const steps = navKeys.length - 1 - target;
+    if (steps > 0 && history.state && history.state.scl) history.go(-steps);
+    else if (steps > 0) { navKeys = navKeys.slice(0, target + 1); showViewKey(navKeys[target]); }
+  });
+  // 將頁面入面嘅「← 返回」掣併入麵包屑同一行，減少頂部佔位
+  const backBtn = Array.from(body.querySelectorAll("button")).find(b => b.textContent.trim().startsWith("←") && !b.closest(".crumbs"));
+  if (backBtn) {
+    const wrap = backBtn.parentElement;
+    backBtn.classList.add("crumb-back");
+    if (!backBtn.dataset.fullLabel) backBtn.dataset.fullLabel = backBtn.textContent.trim();
+    backBtn.setAttribute("aria-label", backBtn.dataset.fullLabel);
+    backBtn.textContent = "← 返回";
+    backBtn.style.display = "";
+    backBtn.style.cssText = "";
+    nav.insertBefore(backBtn, nav.firstChild);
+    if (wrap && wrap !== body && !wrap.children.length && !wrap.textContent.trim()) wrap.remove();
+  }
+  body.insertBefore(nav, body.firstChild);
+}
+
+// 搜尋課題（同篩選一齊用）
+let topicSearch = "";
+let topicSearchView = null;
+function setupTopicSearch() {
+  const body = document.getElementById("modalBody");
+  const rows = body.querySelectorAll(".topic[data-state]");
+  if (!rows.length) return;
+  const view = currentViewKey();
+  if (view !== topicSearchView) { topicSearch = ""; topicSearchView = view; }
+  const input = document.createElement("input");
+  input.type = "search";
+  input.className = "topic-search";
+  input.placeholder = "🔍 搜尋課題";
+  input.setAttribute("aria-label", "搜尋課題");
+  input.value = topicSearch;
+  input.addEventListener("input", () => { topicSearch = input.value; applyTopicFilter(); });
+  const bar = body.querySelector(".topic-filters");
+  // Round 8: 手機將搜尋收埋喺篩選行右邊嘅 🔍 掣，撳先展開，慳一行
+  if (bar && !bar.querySelector(".search-toggle")) {
+    const tog = document.createElement("button");
+    tog.type = "button";
+    tog.className = "search-toggle";
+    tog.textContent = "🔍";
+    tog.setAttribute("aria-label", "搜尋課題");
+    tog.addEventListener("click", () => {
+      const open = input.classList.toggle("search-open");
+      tog.classList.toggle("active", open);
+      if (open) input.focus();
+      else if (input.value) { input.value = ""; topicSearch = ""; applyTopicFilter(); }
+    });
+    bar.appendChild(tog);
+    if (topicSearch) { input.classList.add("search-open"); tog.classList.add("active"); }
+  }
+  if (bar) bar.parentNode.insertBefore(input, bar.nextSibling);
+  else rows[0].parentNode.insertBefore(input, rows[0]);
+  applyTopicFilter();
+}
+
+function closeModal() {
+  document.getElementById("modalOverlay").classList.remove("show");
+  const depth = navKeys.length;
+  navKeys = [];
+  if (depth && history.state && history.state.scl) {
+    navSyncing = true;
+    history.go(-depth);
+    setTimeout(() => { navSyncing = false; }, 300);
+  }
+  refreshMainView();
+}
+
+document.getElementById("modalOverlay").addEventListener("click", e => {
+  if (e.target.id === "modalOverlay") closeModal();
+});
+
+document.querySelectorAll("nav button").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll("nav button").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    const view = btn.dataset.view;
+    if (view === "subjects") renderSubjects();
+    else if (view === "timetable") renderTimetable();
+    else if (view === "overview") renderOverview();
+    else if (view === "friends") { frViewing = null; frMsg = null; frShowBoard = false; frFromBoard = false; renderFriends(); }
+  });
+});
+
+// Init：真正開始要等檔案尾嘅「開始畫面」資料定義好先執行（見檔案最尾 onboardingBoot）
+setInterval(updateCountdown, 60000);
+
+// 手機：分頁列黐喺縮細咗嘅頂部下面
+function positionTabs() {
+  const h = document.querySelector("header");
+  const nav = document.querySelector("nav");
+  if (!h || !nav) return;
+  nav.style.top = getComputedStyle(h).position === "sticky" ? h.offsetHeight + "px" : "";
+}
+window.addEventListener("resize", positionTabs);
+window.addEventListener("load", positionTabs);
+positionTabs();
+// ===== 好友功能：註冊、登入、好友、分享進度副本（全部只儲存喺呢部機，冇網上伺服器） =====
+const ACCOUNTS_KEY = "dse2027_accounts";
+const SESSION_KEY = "dse2027_session";
+const SNAP_PREFIX = "DSE好友進度分享|";
+const FR_NOTE = "帳戶、進度同好友只會儲存喺呢部機嘅瀏覽器。朋友喺另一部機唔會即時同步，只可以將你分享嘅進度副本傳俾佢匯入。";
+
+function frRead(key, fallback) {
+  try { const v = JSON.parse(localStorage.getItem(key)); return v == null ? fallback : v; } catch (e) { return fallback; }
+}
+function loadAccounts() {
+  const db = frRead(ACCOUNTS_KEY, null);
+  if (!db || typeof db !== "object" || !db.users || typeof db.users !== "object") return { users: {} };
+  return db;
+}
+function saveAccounts(db) { localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(db)); }
+function currentAccount() {
+  let id = null;
+  try { id = localStorage.getItem(SESSION_KEY); } catch (e) {}
+  if (!id) return null;
+  const u = loadAccounts().users[id];
+  return u && typeof u === "object" ? u : null;
+}
+function userProgressKey(id) { return STORAGE_KEY + "__user_" + id; }
+function userTimeKey(id) { return TIME_KEY + "__user_" + id; }
+function activeProgressKey() { const u = currentAccount(); return u ? userProgressKey(u.id) : STORAGE_KEY; }
+function activeTimeKey() { const u = currentAccount(); return u ? userTimeKey(u.id) : TIME_KEY; }
+function normName(n) { return String(n || "").trim().replace(/\s+/g, " ").toLowerCase(); }
+function findAccountByName(name) {
+  const k = normName(name);
+  if (!k) return null;
+  return Object.values(loadAccounts().users).find(u => u && normName(u.name) === k) || null;
+}
+function escHtml(s) {
+  return String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+function randomSalt() {
+  const a = new Uint8Array(16);
+  if (window.crypto && crypto.getRandomValues) crypto.getRandomValues(a);
+  else for (let i = 0; i < 16; i++) a[i] = Math.floor(Math.random() * 256);
+  return Array.from(a).map(b => b.toString(16).padStart(2, "0")).join("");
+}
+function sha256Fallback(str) {
+  const K = [0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2];
+  const H = [0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];
+  const bytes = Array.from(new TextEncoder().encode(str));
+  const bitLen = bytes.length * 8;
+  bytes.push(0x80);
+  while (bytes.length % 64 !== 56) bytes.push(0);
+  for (let i = 7; i >= 0; i--) bytes.push(Math.floor(bitLen / Math.pow(2, i * 8)) & 0xff);
+  const rr = (x, n) => (x >>> n) | (x << (32 - n));
+  for (let off = 0; off < bytes.length; off += 64) {
+    const w = new Array(64);
+    for (let i = 0; i < 16; i++) w[i] = ((bytes[off+i*4] << 24) | (bytes[off+i*4+1] << 16) | (bytes[off+i*4+2] << 8) | bytes[off+i*4+3]) >>> 0;
+    for (let i = 16; i < 64; i++) {
+      const s0 = rr(w[i-15],7) ^ rr(w[i-15],18) ^ (w[i-15] >>> 3);
+      const s1 = rr(w[i-2],17) ^ rr(w[i-2],19) ^ (w[i-2] >>> 10);
+      w[i] = (w[i-16] + s0 + w[i-7] + s1) >>> 0;
+    }
+    let [a,b,c,d,e,f,g,h] = H;
+    for (let i = 0; i < 64; i++) {
+      const S1 = rr(e,6) ^ rr(e,11) ^ rr(e,25);
+      const ch = (e & f) ^ (~e & g);
+      const t1 = (h + S1 + ch + K[i] + w[i]) >>> 0;
+      const S0 = rr(a,2) ^ rr(a,13) ^ rr(a,22);
+      const mj = (a & b) ^ (a & c) ^ (b & c);
+      const t2 = (S0 + mj) >>> 0;
+      h = g; g = f; f = e; e = (d + t1) >>> 0; d = c; c = b; b = a; a = (t1 + t2) >>> 0;
+    }
+    [a,b,c,d,e,f,g,h].forEach((v, i) => { H[i] = (H[i] + v) >>> 0; });
+  }
+  return H.map(x => x.toString(16).padStart(8, "0")).join("");
+}
+async function hashPassword(password, salt) {
+  const text = "dse-scl|" + salt + "|" + password;
+  try {
+    if (window.crypto && crypto.subtle && crypto.subtle.digest) {
+      const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
+      return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
+    }
+  } catch (e) {}
+  return sha256Fallback(text);
+}
+
+// 轉用另一個帳戶前，先將進行中嘅計時寫入而家嘅帳戶
+function stopTimerBeforeSwitch() {
+  if (!activeTimer) return;
+  checkpointTimer();
+  clearInterval(activeTimer.interval);
+  activeTimer = null;
+}
+// 第一次註冊／登入：如果帳戶未有自己進度，就將訪客進度複製俾佢（訪客進度保留）
+function adoptGuestProgressIfNeeded(u) {
+  if (u.adopted) return false;
+  let copied = false;
+  const pk = userProgressKey(u.id), tk = userTimeKey(u.id);
+  if (localStorage.getItem(pk) == null) {
+    const g = localStorage.getItem(STORAGE_KEY);
+    if (g != null) { localStorage.setItem(pk, g); copied = true; }
+  }
+  if (localStorage.getItem(tk) == null) {
+    const g = localStorage.getItem(TIME_KEY);
+    if (g != null) { localStorage.setItem(tk, g); copied = true; }
+  }
+  u.adopted = true;
+  return copied;
+}
+function afterAccountSwitch() {
+  if (document.getElementById("modalOverlay").classList.contains("show")) closeModal();
+  frViewing = null;
+  frShowBoard = false;
+  frFromBoard = false;
+  applyExamYearForAccount();
+  updateCountdown();
+  refreshMainView();
+  updateFriendsTab();
+  updateGate();
+}
+function updateFriendsTab() {
+  const b = document.getElementById("friendsTab");
+  if (!b) return;
+  const u = currentAccount();
+  // 分頁只顯示「好友」，避免長名將分頁推出畫面；名稱喺好友頁顯示
+  b.textContent = "👥 好友";
+  b.classList.toggle("fr-logged", !!u);
+  b.title = u ? "已登入：" + u.name : "未登入（訪客）";
+}
+
+let frAuthMode = "login";
+let frViewing = null; // { kind: "local"|"snap", id, owner }
+let frMsg = null; // { text, ok }
+
+async function frRegister() {
+  const nameEl = document.getElementById("frName"), pwEl = document.getElementById("frPw"), pw2El = document.getElementById("frPw2");
+  const name = (nameEl.value || "").trim().replace(/\s+/g, " ");
+  const pw = pwEl.value || "", pw2 = pw2El.value || "";
+  if (!name) return frSetMsg("請輸入顯示名稱", false);
+  if (name.length > 20) return frSetMsg("名稱最多 20 個字", false);
+  if (pw.length < 4) return frSetMsg("密碼最少 4 個字元", false);
+  if (pw !== pw2) return frSetMsg("兩次輸入嘅密碼唔同", false);
+  if (findAccountByName(name)) return frSetMsg("呢個名稱已經有人註冊，請登入或者轉另一個名", false);
+  const salt = randomSalt();
+  const hash = await hashPassword(pw, salt);
+  const db = loadAccounts();
+  const id = "u" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+  const u = { id, name, salt, hash, createdAt: new Date().toISOString(), friends: [], snaps: [], adopted: false };
+  let copied = false;
+  try {
+    stopTimerBeforeSwitch();
+    copied = adoptGuestProgressIfNeeded(u);
+    db.users[id] = u;
+    saveAccounts(db);
+    localStorage.setItem(SESSION_KEY, id);
+  } catch (e) { return frSetMsg("儲存失敗，請確認瀏覽器允許本地儲存", false); }
+  frMsg = { text: "註冊成功，已登入" + (copied ? "。之前嘅訪客進度已經帶入你嘅帳戶。" : "。"), ok: true };
+  afterAccountSwitch();
+}
+async function frLogin() {
+  const name = (document.getElementById("frName").value || "").trim();
+  const pw = document.getElementById("frPw").value || "";
+  const u0 = findAccountByName(name);
+  if (!u0) return frSetMsg("搵唔到呢個帳戶，請先註冊", false);
+  const hash = await hashPassword(pw, u0.salt);
+  if (hash !== u0.hash) return frSetMsg("密碼唔啱", false);
+  let copied = false;
+  try {
+    stopTimerBeforeSwitch();
+    const db = loadAccounts();
+    const u = db.users[u0.id];
+    copied = adoptGuestProgressIfNeeded(u);
+    saveAccounts(db);
+    localStorage.setItem(SESSION_KEY, u.id);
+  } catch (e) { return frSetMsg("儲存失敗，請確認瀏覽器允許本地儲存", false); }
+  frMsg = { text: "已登入" + (copied ? "，訪客進度已經帶入你嘅帳戶。" : "。"), ok: true };
+  afterAccountSwitch();
+}
+function frLogout() {
+  stopTimerBeforeSwitch();
+  try { localStorage.removeItem(SESSION_KEY); } catch (e) {}
+  frMsg = null;
+  stMode = "menu";
+  afterAccountSwitch();
+}
+function frSetMsg(text, ok) {
+  frMsg = { text, ok };
+  const el = document.getElementById("frMsg");
+  if (el) { el.textContent = text; el.className = "fr-msg " + (ok ? "ok" : "err"); }
+}
+
+function frAddLocalFriend() {
+  const me = currentAccount();
+  if (!me) return;
+  const inp = document.getElementById("frAddName");
+  const name = (inp.value || "").trim();
+  if (!name) return frSetMsg("請輸入朋友嘅名稱", false);
+  const f = findAccountByName(name);
+  if (!f) return frSetMsg("呢部機冇叫「" + name + "」嘅帳戶。朋友喺另一部機嘅話，請叫佢分享進度副本，再用下面「匯入朋友進度」加入。", false);
+  if (f.id === me.id) return frSetMsg("唔可以加自己做好友", false);
+  const db = loadAccounts();
+  const u = db.users[me.id];
+  u.friends = Array.isArray(u.friends) ? u.friends : [];
+  if (u.friends.includes(f.id)) return frSetMsg("「" + f.name + "」已經喺好友列表", false);
+  u.friends.push(f.id);
+  try { saveAccounts(db); } catch (e) { return frSetMsg("儲存失敗", false); }
+  frMsg = { text: "已加入好友「" + f.name + "」", ok: true };
+  renderFriends();
+}
+function frRemoveFriend(kind, id) {
+  const me = currentAccount();
+  if (!me) return;
+  if (!confirm("移除呢個好友？（唔會影響對方嘅進度）")) return;
+  const db = loadAccounts();
+  const u = db.users[me.id];
+  if (kind === "local") u.friends = (u.friends || []).filter(x => x !== id);
+  else u.snaps = (u.snaps || []).filter(x => x.id !== id);
+  saveAccounts(db);
+  frMsg = { text: "已移除好友", ok: true };
+  renderFriends();
+}
+function frOpenFriend(kind, id) {
+  const me = currentAccount();
+  frViewing = { kind, id, owner: me ? me.id : null };
+  renderFriends();
+  window.scrollTo(0, 0);
+}
+function frBackToList() { frViewing = null; if (frFromBoard) { frFromBoard = false; frShowBoard = true; } renderFriends(); }
+
+function frMySnapshotText() {
+  checkpointTimer();
+  const me = currentAccount();
+  const data = {
+    type: "dse-scl-friend-snapshot", version: 1,
+    name: me ? me.name : "訪客",
+    sharedAt: new Date().toISOString(),
+    progress: loadProgress(), studytime: loadStudyTime()
+  };
+  return SNAP_PREFIX + JSON.stringify(data);
+}
+function frMakeSnapshot() {
+  const box = document.getElementById("frShareText");
+  if (!box) return;
+  box.value = frMySnapshotText();
+  frSetMsg("已產生分享文字，撳「複製」再傳俾朋友。", true);
+}
+async function frCopySnapshot() {
+  const box = document.getElementById("frShareText");
+  if (!box) return;
+  if (!box.value) box.value = frMySnapshotText();
+  let ok = false;
+  try { if (navigator.clipboard && navigator.clipboard.writeText) { await navigator.clipboard.writeText(box.value); ok = true; } } catch (e) {}
+  if (!ok) { try { box.focus(); box.select(); box.setSelectionRange(0, box.value.length); ok = document.execCommand("copy"); } catch (e) {} }
+  frSetMsg(ok ? "已複製分享文字 ✓" : "未能自動複製，請長按文字框手動複製。", ok);
+}
+// 只接受好友分享格式；格式唔啱就唔改任何資料
+function parseFriendSnapshot(text) {
+  text = String(text || "").trim();
+  if (!text) return { error: "請先貼上朋友嘅分享文字" };
+  if (!text.startsWith(SNAP_PREFIX)) return { error: "格式唔啱：要貼上以「" + SNAP_PREFIX + "」開頭嘅好友分享文字。你嘅資料冇改動。" };
+  let d;
+  try { d = JSON.parse(text.slice(SNAP_PREFIX.length)); } catch (e) { return { error: "格式唔啱：分享文字唔完整。你嘅資料冇改動。" }; }
+  if (!d || typeof d !== "object" || d.type !== "dse-scl-friend-snapshot") return { error: "格式唔啱。你嘅資料冇改動。" };
+  if (!d.progress || typeof d.progress !== "object" || Array.isArray(d.progress)) return { error: "分享文字入面冇進度資料。你嘅資料冇改動。" };
+  const st = d.studytime && typeof d.studytime === "object" && !Array.isArray(d.studytime) ? d.studytime : {};
+  const name = String(d.name || "朋友").trim().slice(0, 30) || "朋友";
+  return { name, progress: d.progress, studytime: st, sharedAt: typeof d.sharedAt === "string" ? d.sharedAt : null };
+}
+function frImportSnapshot() {
+  const me = currentAccount();
+  if (!me) return frSetMsg("請先登入或者註冊，先可以匯入朋友進度", false);
+  const box = document.getElementById("frImportText");
+  const r = parseFriendSnapshot(box ? box.value : "");
+  if (r.error) return frSetMsg(r.error, false);
+  const db = loadAccounts();
+  const u = db.users[me.id];
+  u.snaps = Array.isArray(u.snaps) ? u.snaps : [];
+  const existing = u.snaps.find(s => normName(s.name) === normName(r.name));
+  const snap = { id: existing ? existing.id : "s" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), name: r.name, progress: r.progress, studytime: r.studytime, sharedAt: r.sharedAt, importedAt: new Date().toISOString() };
+  if (existing) u.snaps[u.snaps.indexOf(existing)] = snap; else u.snaps.push(snap);
+  try { saveAccounts(db); } catch (e) { return frSetMsg("儲存失敗，可能係儲存空間唔夠", false); }
+  frMsg = { text: (existing ? "已更新" : "已匯入") + "「" + r.name + "」嘅進度副本。你自己嘅進度冇改動。", ok: true };
+  renderFriends();
+}
+
+function frDateLabel(iso) {
+  if (!iso) return "";
+  const d = new Date(iso);
+  if (isNaN(d)) return "";
+  return (d.getMonth() + 1) + "月" + d.getDate() + "日";
+}
+function frShareCard() {
+  return `<div class="fr-card">
+    <h3>📤 分享我嘅溫習</h3>
+    <p style="margin:0;font-size:0.86rem;color:#4b5563;">產生一段分享文字（冇密碼），傳俾朋友之後，佢可以喺自己部機匯入，睇到你而家嘅進度副本。之後你再溫書，佢要再收一次新嘅分享先會更新。</p>
+    <div class="fr-row" style="margin-top:0.6rem;">
+      <button type="button" class="fr-btn" onclick="frMakeSnapshot()">產生分享文字</button>
+      <button type="button" class="fr-btn secondary" onclick="frCopySnapshot()">📋 複製</button>
+    </div>
+    <textarea id="frShareText" class="fr-text" readonly placeholder="分享文字會顯示喺呢度"></textarea>
+  </div>`;
+}
+
+function renderFriends() {
+  const main = document.getElementById("main");
+  const me = currentAccount();
+  if (me && frViewing && frViewing.owner === me.id) { renderFriendView(); return; }
+  frViewing = null;
+  if (frShowBoard) { renderShareBoard(); return; }
+  let html = `<h2 class="section-title">👥 好友</h2><div class="fr-note">ℹ️ ${FR_NOTE}</div>` + sbEntryCard(me);
+  if (!me) {
+    const reg = frAuthMode === "register";
+    html += `<div class="fr-card">
+      <div class="fr-who" style="margin-bottom:0.6rem;"><strong>而家係訪客</strong></div>
+      <div class="fr-tabs" role="tablist">
+        <button type="button" class="${reg ? "" : "active"}" onclick="frAuthMode='login';frMsg=null;renderFriends()">登入</button>
+        <button type="button" class="${reg ? "active" : ""}" onclick="frAuthMode='register';frMsg=null;renderFriends()">註冊</button>
+      </div>
+      <form id="frAuthForm" onsubmit="event.preventDefault(); ${reg ? "frRegister()" : "frLogin()"};">
+        <label class="fr-field">顯示名稱<input id="frName" class="fr-input" maxlength="20" autocomplete="username" placeholder="例如：Lucas"></label>
+        <label class="fr-field">密碼<input id="frPw" class="fr-input" type="password" autocomplete="${reg ? "new-password" : "current-password"}"></label>
+        ${reg ? `<label class="fr-field">再輸入一次密碼<input id="frPw2" class="fr-input" type="password" autocomplete="new-password"></label>` : ""}
+        <button type="submit" class="fr-btn" style="width:100%;">${reg ? "註冊並登入" : "登入"}</button>
+      </form>
+      <div id="frMsg" class="fr-msg ${frMsg ? (frMsg.ok ? "ok" : "err") : ""}">${frMsg ? escHtml(frMsg.text) : ""}</div>
+      <p style="margin:0.3rem 0 0;font-size:0.82rem;color:#6b7280;">唔登入都可以照用網站，進度會以訪客身份儲存。第一次註冊或登入時，如果帳戶未有進度，會帶入而家嘅訪客進度。</p>
+    </div>`;
+    html += frShareCard();
+    main.innerHTML = html;
+    return;
+  }
+  const friends = Array.isArray(me.friends) ? me.friends : [];
+  const snaps = Array.isArray(me.snaps) ? me.snaps : [];
+  const users = loadAccounts().users;
+  html += `<div class="fr-card fr-who"><span>已登入：<strong>${escHtml(me.name)}</strong></span><button type="button" class="fr-btn secondary small" onclick="frLogout()">登出</button></div>`;
+  html += profileCardHtml(me);
+  html += `<div class="fr-card">
+    <h3>➕ 加好友（同一部機嘅帳戶）</h3>
+    <div class="fr-row"><input id="frAddName" class="fr-input" maxlength="20" placeholder="朋友嘅顯示名稱"><button type="button" class="fr-btn" onclick="frAddLocalFriend()">加入</button></div>
+    <div id="frMsg" class="fr-msg ${frMsg ? (frMsg.ok ? "ok" : "err") : ""}">${frMsg ? escHtml(frMsg.text) : ""}</div>
+  </div>`;
+  html += `<div class="fr-card"><h3>我嘅好友（${friends.filter(id => users[id]).length + snaps.length}）</h3>`;
+  let any = false;
+  friends.forEach(id => {
+    const f = users[id];
+    if (!f) return;
+    any = true;
+    const s = frOverallStats(frRead(userProgressKey(id), {}) || {}, frRead(userTimeKey(id), {}) || {}, subjectsForUser(f));
+    html += `<div class="fr-item">
+      <div class="fr-info" onclick="frOpenFriend('local','${escHtml(id)}')"><div class="fr-name">${escHtml(f.name)}<span class="fr-tag">本機帳戶</span></div>
+      <div class="fr-sub">掌握 ${s.overall}% · ⏱️ ${formatTime(s.time)}</div></div>
+      <button type="button" class="fr-btn small" onclick="frOpenFriend('local','${escHtml(id)}')">查看</button>
+      <button type="button" class="fr-btn danger small" onclick="frRemoveFriend('local','${escHtml(id)}')" aria-label="移除好友">✕</button>
+    </div>`;
+  });
+  snaps.forEach(s => {
+    any = true;
+    const st = frOverallStats(s.progress || {}, s.studytime || {});
+    const when = frDateLabel(s.sharedAt || s.importedAt);
+    html += `<div class="fr-item">
+      <div class="fr-info" onclick="frOpenFriend('snap','${escHtml(s.id)}')"><div class="fr-name">${escHtml(s.name)}<span class="fr-tag snap">分享副本</span></div>
+      <div class="fr-sub">掌握 ${st.overall}% · ⏱️ ${formatTime(st.time)}${when ? " · " + when : ""}</div></div>
+      <button type="button" class="fr-btn small" onclick="frOpenFriend('snap','${escHtml(s.id)}')">查看</button>
+      <button type="button" class="fr-btn danger small" onclick="frRemoveFriend('snap','${escHtml(s.id)}')" aria-label="移除好友">✕</button>
+    </div>`;
+  });
+  if (!any) html += `<div class="fr-empty">未有好友。可以加同一部機嘅帳戶，或者匯入朋友分享嘅進度。</div>`;
+  html += `</div>`;
+  html += frShareCard();
+  html += `<div class="fr-card">
+    <h3>📥 匯入朋友進度</h3>
+    <p style="margin:0;font-size:0.86rem;color:#4b5563;">貼上朋友傳俾你嘅分享文字。匯入只會加入好友列表，唔會改你自己嘅進度。</p>
+    <textarea id="frImportText" class="fr-text" placeholder="喺呢度貼上「${SNAP_PREFIX}…」分享文字"></textarea>
+    <div class="fr-row" style="margin-top:0.5rem;"><button type="button" class="fr-btn" onclick="frImportSnapshot()">匯入做好友</button></div>
+  </div>`;
+  main.innerHTML = html;
+}
+
+// 用指定嘅進度／時間計總覽（唔會讀或者改而家使用者嘅資料）
+function frOverallStats(progress, timeData, subs) {
+  let done = 0, total = 0;
+  const c = { ok: 0, mid: 0, no: 0, none: 0 };
+  (subs || SUBJECTS).forEach(s => {
+    const subProg = (progress && progress[s.id]) || {};
+    getSubjectTopicsForCount(s).forEach(t => {
+      total++;
+      const st = getTopicState(subProg, s.id, t.id);
+      if (st === "ok") done++;
+      if (st === "ok" || st === "mid" || st === "no") c[st]++; else c.none++;
+    });
+  });
+  let time = 0;
+  Object.values(timeData || {}).forEach(sub => { if (sub && typeof sub === "object") Object.values(sub).forEach(t => { if (typeof t === "number") time += t; }); });
+  return { done, total, overall: total ? Math.round(done / total * 100) : 0, counts: c, time };
+}
+function frSubjectStats(s, progress, timeData) {
+  const subProg = (progress && progress[s.id]) || {};
+  const topics = getSubjectTopicsForCount(s);
+  const c = { ok: 0, mid: 0, no: 0, none: 0 };
+  let done = 0;
+  topics.forEach(t => {
+    const st = getTopicState(subProg, s.id, t.id);
+    if (st === "ok") done++;
+    if (st === "ok" || st === "mid" || st === "no") c[st]++; else c.none++;
+  });
+  let time = 0;
+  const sub = timeData && timeData[s.id];
+  if (sub && typeof sub === "object") Object.values(sub).forEach(t => { if (typeof t === "number") time += t; });
+  return { topics, subProg, done, total: topics.length, percent: topics.length ? Math.round(done / topics.length * 100) : 0, counts: c, time };
+}
+function renderFriendView() {
+  const main = document.getElementById("main");
+  const me = currentAccount();
+  let name = "", progress = {}, timeData = {}, label = "", note = "", viewSubs = SUBJECTS;
+  if (frViewing.kind === "local") {
+    const f = loadAccounts().users[frViewing.id];
+    if (!f) { frViewing = null; renderFriends(); return; }
+    name = f.name;
+    progress = frRead(userProgressKey(f.id), {}) || {};
+    timeData = frRead(userTimeKey(f.id), {}) || {};
+    label = "本機帳戶";
+    viewSubs = subjectsForUser(f);
+    note = "只可以睇，唔可以改。" + escHtml(name) + " 喺呢部機更新進度後，呢度會顯示最新進度。";
+  } else {
+    const s = (me.snaps || []).find(x => x.id === frViewing.id);
+    if (!s) { frViewing = null; renderFriends(); return; }
+    name = s.name;
+    progress = s.progress || {};
+    timeData = s.studytime || {};
+    label = "分享副本";
+    const when = frDateLabel(s.sharedAt || s.importedAt);
+    note = "只可以睇，唔可以改。呢個係" + (when ? " " + when + " " : "") + "分享嘅副本，唔會自動更新；想睇最新進度，要朋友再分享一次。";
+  }
+  if (typeof progress !== "object" || Array.isArray(progress)) progress = {};
+  const st = frOverallStats(progress, timeData, viewSubs);
+  let html = `<div class="fr-row" style="margin:0.2rem 0 0.6rem;"><button type="button" class="fr-btn secondary small" onclick="frBackToList()">${frFromBoard ? "← 返回好友溫習" : "← 返回好友"}</button></div>
+    <h2 class="section-title" style="margin-top:0;">${escHtml(name)} 嘅溫習 <span class="fr-tag ${frViewing.kind === "snap" ? "snap" : ""}">${label}</span></h2>
+    <div class="fr-ro">👀 ${note}</div>
+    <div style="background:white;padding:1.25rem 1rem;border-radius:16px;box-shadow:var(--shadow);text-align:center;margin-bottom:1.25rem;">
+      <div style="font-size:2.5rem;font-weight:700;color:var(--primary);">${st.overall}%</div>
+      <div style="color:var(--muted);">整體課題掌握進度</div>
+      <div class="progress-bar" style="margin-top:1rem;"><div class="progress-fill" style="width:${st.overall}%"></div></div>
+      <div style="margin-top:0.5rem;font-size:0.9rem;">${st.done} / ${st.total} 課題</div>
+      <div class="ov-counts"><span class="ov-ok">✅ ${st.counts.ok}</span><span class="ov-mid">🔓 ${st.counts.mid}</span><span class="ov-no">❌ ${st.counts.no}</span><span class="ov-none">未標記 ${st.counts.none}</span></div>
+      <div style="margin-top:0.6rem;font-size:0.88rem;color:#6b7280;">⏱️ 總溫習時間：${formatTime(st.time)}</div>
+    </div>
+    <h2 class="section-title">各科進度</h2><div class="grid">`;
+  viewSubs.forEach(s => {
+    const p = frSubjectStats(s, progress, timeData);
+    const icon = { ok: "✅", mid: "🔓", no: "❌", none: "⬜" };
+    const subT = timeData && timeData[s.id] && typeof timeData[s.id] === "object" ? timeData[s.id] : {};
+    const rows = p.topics.map(t => {
+      const x = getTopicState(p.subProg, s.id, t.id) || "none";
+      const tt = typeof subT[t.id] === "number" ? subT[t.id] : 0;
+      return `<div class="fr-topic"><span>${escHtml(t.name)}</span><span class="fr-st">${icon[x]}${tt ? " · " + formatTime(tt) : ""}</span></div>`;
+    }).join("");
+    html += `<div class="card fr-subject">
+      <h3>${escHtml(s.name)}</h3>
+      <div class="progress-bar"><div class="progress-fill" style="width:${p.percent}%"></div></div>
+      <div class="progress-text">${p.percent}% · ${p.done}/${p.total}</div>
+      <div class="ov-mini"><span class="ov-ok">✅ ${p.counts.ok}</span><span class="ov-mid">🔓 ${p.counts.mid}</span><span class="ov-no">❌ ${p.counts.no}</span><span class="ov-none">未標記 ${p.counts.none}</span></div>
+      <div class="ov-meta"><span>⏱️ 總溫習：${formatTime(p.time)}</span></div>
+      <details class="fr-topics"><summary>睇課題狀態</summary>${rows || '<div class="fr-empty">未有課題</div>'}</details>
+    </div>`;
+  });
+  html += `</div>`;
+  main.innerHTML = html;
+}
+// 好友功能初始化：要等上面嘅帳戶常數定義咗先可以行
+
+// ===== 🏅 好友溫習：自己同好友嘅進度同溫習時間排埋一齊（只讀；只計呢部機儲存嘅人） =====
+const SB_TITLE = "🏅 好友溫習";
+let frShowBoard = false;
+let frFromBoard = false;
+
+function frOpenBoard() { frShowBoard = true; frViewing = null; frFromBoard = false; renderFriends(); window.scrollTo(0, 0); }
+function frCloseBoard() { frShowBoard = false; frViewing = null; frFromBoard = false; renderFriends(); window.scrollTo(0, 0); }
+function sbOpenFriend(kind, id) {
+  const me = currentAccount();
+  if (!me) return;
+  // 只可以打開自己好友列表入面嘅人
+  const ok = kind === "local" ? (Array.isArray(me.friends) && me.friends.includes(id)) : (Array.isArray(me.snaps) && me.snaps.some(s => s && s.id === id));
+  if (!ok) return;
+  frViewing = { kind, id, owner: me.id };
+  frFromBoard = true;
+  renderFriends();
+  window.scrollTo(0, 0);
+}
+function sbEntryCard(me) {
+  const desc = me ? "睇你同好友嘅進度同溫習時間" : "睇你自己嘅進度同溫習時間；登入後可以同好友一齊睇";
+  return `<button type="button" class="sb-entry" onclick="frOpenBoard()"><span class="sb-ic">🏅</span><span class="sb-txt"><span class="sb-t">${SB_TITLE.replace("🏅 ", "")}</span><span class="sb-d">${desc}</span></span><span class="sb-arrow">›</span></button>`;
+}
+// 只讀：只讀 localStorage，唔會寫入
+function sbEntries() {
+  const me = currentAccount();
+  const list = [];
+  const mk = (kind, id, name, st, isMe) => ({ kind, id, name: String(name || ""), overall: st.overall, done: st.done, total: st.total, time: st.time, isMe });
+  if (!me) {
+    list.push(mk("guest", null, "訪客", frOverallStats(frRead(STORAGE_KEY, {}) || {}, frRead(TIME_KEY, {}) || {}), true));
+    return list;
+  }
+  list.push(mk("self", me.id, me.name, frOverallStats(frRead(userProgressKey(me.id), {}) || {}, frRead(userTimeKey(me.id), {}) || {}, subjectsForUser(me)), true));
+  const users = loadAccounts().users;
+  (Array.isArray(me.friends) ? me.friends : []).forEach(id => {
+    const f = users[id];
+    if (!f || id === me.id) return;
+    list.push(mk("local", id, f.name, frOverallStats(frRead(userProgressKey(id), {}) || {}, frRead(userTimeKey(id), {}) || {}, subjectsForUser(f)), false));
+  });
+  (Array.isArray(me.snaps) ? me.snaps : []).forEach(s => {
+    if (!s || typeof s !== "object") return;
+    list.push(mk("snap", s.id, s.name, frOverallStats(s.progress && typeof s.progress === "object" ? s.progress : {}, s.studytime && typeof s.studytime === "object" ? s.studytime : {}), false));
+  });
+  const cmpName = (a, b) => { try { return a.localeCompare(b, "zh-Hant"); } catch (e) { return a < b ? -1 : a > b ? 1 : 0; } };
+  list.sort((a, b) => (b.overall - a.overall) || (b.time - a.time) || cmpName(a.name, b.name) || (a.isMe ? -1 : b.isMe ? 1 : 0));
+  return list;
+}
+function sbTags(e) {
+  return (e.isMe ? '<span class="sb-tag-me">我</span>' : "") + (e.kind === "snap" ? '<span class="fr-tag snap">分享副本</span>' : "");
+}
+function sbClickAttrs(e) {
+  const clickable = e.kind === "local" || e.kind === "snap";
+  return clickable ? { clickable, attrs: ` onclick="sbOpenFriend('${e.kind}','${escHtml(e.id)}')" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click();}"` } : { clickable, attrs: "" };
+}
+function sbPodium(list) {
+  const medals = ["🥇", "🥈", "🥉"];
+  const top = list.slice(0, 3);
+  // 視覺次序：第二名、第一名、第三名
+  const order = top.length >= 3 ? [1, 0, 2] : top.length === 2 ? [1, 0] : [0];
+  let html = `<div class="sb-stage"><div class="sb-podium sb-n${top.length}">`;
+  order.forEach(i => {
+    const e = top[i];
+    const c = sbClickAttrs(e);
+    html += `<div class="sb-pod p${i + 1}${e.isMe ? " sb-me" : ""}${c.clickable ? " sb-click" : ""}" data-rank="${i + 1}" data-kind="${e.kind}"${c.attrs}>
+      <div class="sb-pod-top">
+        <div class="sb-pod-medal">${medals[i]}</div>
+        <div class="sb-pod-name">${escHtml(e.name)}</div>
+        <div class="sb-pod-tags">${sbTags(e)}</div>
+        <div class="sb-pod-pct">${e.overall}%</div>
+        <div class="sb-pod-sub"><span>✅ ${e.done} / ${e.total}</span><span>⏱️ ${formatTime(e.time)}</span></div>
+      </div>
+      <div class="sb-pod-block">${i + 1}</div>
+    </div>`;
+  });
+  html += `</div></div>`;
+  return html;
+}
+function renderShareBoard() {
+  const main = document.getElementById("main");
+  const me = currentAccount();
+  const list = sbEntries();
+  const medals = ["🥇", "🥈", "🥉"];
+  let html = `<div class="fr-row" style="margin:0.2rem 0 0.6rem;"><button type="button" class="fr-btn secondary small" onclick="frCloseBoard()">← 返回好友</button></div>
+    <h2 class="section-title" style="margin-top:0;">${SB_TITLE}</h2>
+    <div class="fr-note">ℹ️ 只包括呢部機儲存嘅人：你自己同你嘅好友。本機好友用佢哋最新儲存嘅進度；標住「分享副本」嘅係匯入嗰陣嘅副本，唔會即時更新。</div>`;
+  if (!me) html += `<div class="fr-note">👤 而家係訪客，只顯示你自己嘅進度。登入或者註冊之後，就可以喺呢度同好友一齊睇進度同溫習時間。</div>`;
+  html += sbPodium(list);
+  html += `<div class="fr-card"><div class="sb-head"><span>名次 · 名稱 · ✅ 掌握 · ⏱️ 溫習時間</span><span>掌握 %</span></div>`;
+  list.forEach((e, i) => {
+    const rank = i + 1;
+    const c = sbClickAttrs(e);
+    html += `<div class="sb-row${e.isMe ? " sb-me" : ""}${c.clickable ? " sb-click" : ""}" data-rank="${rank}" data-kind="${e.kind}"${c.attrs}>
+      <div class="sb-rank">${rank <= 3 ? `<span class="sb-medal">${medals[rank - 1]}</span><span class="sb-no">${rank}</span>` : rank}</div>
+      <div class="sb-main"><div class="sb-name">${escHtml(e.name)}${sbTags(e)}</div>
+        <div class="sb-sub"><span>✅ ${e.done} / ${e.total}</span><span>⏱️ ${formatTime(e.time)}</span></div></div>
+      <div class="sb-pct">${e.overall}%</div>
+      <div class="sb-go">${c.clickable ? "›" : ""}</div>
+    </div>`;
+  });
+  html += `</div>`;
+  if (me && list.length === 1) html += `<div class="fr-card"><div class="fr-empty">未有好友，所以而家只有你自己。喺好友頁加同一部機嘅帳戶，或者匯入朋友分享嘅進度，就可以一齊睇。</div></div>`;
+  if (me && list.length > 1) html += `<p style="margin:0 0.3rem;font-size:0.8rem;color:#6b7280;">撳好友可以睇佢嘅溫習（只可以睇，唔可以改）。</p>`;
+  html += `<p style="margin:0.3rem 0.3rem 0;font-size:0.78rem;color:#6b7280;">排名：先比掌握 %，一樣就比溫習時間，再一樣就比名稱。</p>`;
+  main.innerHTML = html;
+}
+
+// ===== 開始畫面：登入／註冊、年級、科目、由年級計 DSE 年份 =====
+const FORM_NAMES = ["", "中一", "中二", "中三", "中四", "中五", "中六"];
+// 官方 HKEAA 筆試時間表（修訂版）。冇公布嘅年份唔會估日期。
+const YEAR_INFO = {
+  2026: {
+    published: true,
+    source: "HKEAA 2026 考試時間表（2025 年 10 月 31 日修訂版）",
+    lastWritten: "2026-05-05",
+    subjects: {
+      chi:        { date: "2026-04-09", displayDate: "4月9日（四）" },
+      eng:        { date: "2026-04-10", displayDate: "4月10–11日", time: "卷一 8:30–10:00　卷二 11:00–13:00<br> 卷三 9:15–12:10（11日）" },
+      math:       { date: "2026-04-13", displayDate: "4月13日（一）" },
+      csd:        { date: "2026-04-14", displayDate: "4月14日（二）" },
+      econ:       { date: "2026-05-04", displayDate: "5月4日（一）" },
+      ict:        { date: "2026-04-24", displayDate: "4月24日（五）" },
+      phy:        { date: "2026-04-22", displayDate: "4月22日（三）" },
+      chem:       { date: "2026-04-16", displayDate: "4月16日（四）" },
+      bio:        { date: "2026-04-20", displayDate: "4月20日（一）" },
+      "math-ext": { date: "2026-04-30", displayDate: "4月30日（四）" }
+    }
+  },
+  2027: { published: true, source: "HKEAA 2027 考試時間表（修訂版）", lastWritten: "2027-05-03", subjects: null }
+};
+const BASE_2027 = {};
+SUBJECTS.forEach(s => { BASE_2027[s.id] = { date: s.date, displayDate: s.displayDate, time: s.time }; });
+
+
+// 香港時間嘅年同月
+function hkYearMonth(d) {
+  d = d || new Date();
+  try {
+    const parts = new Intl.DateTimeFormat("en-US", { timeZone: "Asia/Hong_Kong", year: "numeric", month: "numeric" }).formatToParts(d);
+    const o = {};
+    parts.forEach(p => { o[p.type] = p.value; });
+    return { y: parseInt(o.year, 10), m: parseInt(o.month, 10) };
+  } catch (e) {
+    const h = new Date(d.getTime() + (d.getTimezoneOffset() + 480) * 60000);
+    return { y: h.getFullYear(), m: h.getMonth() + 1 };
+  }
+}
+// 9 月或之後：中六嘅 DSE 年份 = 今年 + 1；否則 = 今年。DSE 年份 = 中六 DSE 年份 + (6 - 年級)
+function dseYearForForm(form, d) {
+  form = parseInt(form, 10);
+  if (!(form >= 1 && form <= 6)) return null;
+  const t = hkYearMonth(d);
+  const f6 = t.m >= 9 ? t.y + 1 : t.y;
+  return f6 + (6 - form);
+}
+function yearDatesPublished() { return !!(YEAR_INFO[examYear] && YEAR_INFO[examYear].published); }
+
+function accountHasProfile(u) {
+  return !!(u && u.grade >= 1 && u.grade <= 6 && Array.isArray(u.subjects) && u.subjects.length);
+}
+function visibleSubjects() {
+  const u = currentAccount();
+  if (!accountHasProfile(u)) return SUBJECTS;
+  return SUBJECTS.filter(s => u.subjects.includes(s.id));
+}
+function visibleSubjectIds() {
+  const u = currentAccount();
+  if (!accountHasProfile(u)) return null;
+  return new Set(u.subjects);
+}
+function subjectsForUser(u) {
+  if (!accountHasProfile(u)) return SUBJECTS;
+  return SUBJECTS.filter(s => u.subjects.includes(s.id));
+}
+
+function applyExamYearForAccount() {
+  const u = currentAccount();
+  let y = 2027;
+  if (accountHasProfile(u)) {
+    y = dseYearForForm(u.grade);
+    // 記住計出嚟嘅 DSE 年份（會跟日期自動更新）
+    if (u.dseYear !== y) {
+      try { const db = loadAccounts(); if (db.users[u.id]) { db.users[u.id].dseYear = y; saveAccounts(db); } } catch (e) {}
+    }
+  }
+  examYear = y;
+  const info = YEAR_INFO[examYear];
+  const pub = !!(info && info.published);
+  SUBJECTS.forEach(s => {
+    const base = BASE_2027[s.id];
+    const o = pub ? ((info.subjects && info.subjects[s.id]) || base) : null;
+    s.date = o ? o.date : "";
+    s.displayDate = o ? o.displayDate : "日期尚未公布";
+    s.time = o ? (o.time || base.time) : "";
+  });
+  const sub = document.getElementById("siteSubtitle");
+  if (sub) sub.textContent = examYear + " HKDSE · 個人溫習進度追蹤";
+  const fs = document.getElementById("footerSource");
+  if (fs) fs.textContent = pub ? info.source : (examYear + " DSE 考試時間表（HKEAA 尚未公布）");
+  const chip = document.getElementById("yearChip");
+  if (chip) chip.textContent = accountHasProfile(u) ? ("🎓 " + FORM_NAMES[u.grade] + " · " + examYear + " DSE") : "";
+}
+
+// 考試日狀態：future / today / past
+function examDayState(dateStr) {
+  const exam = new Date(dateStr + "T00:00:00+08:00").getTime();
+  const now = Date.now();
+  if (now < exam) return "future";
+  if (now < exam + 86400000) return "today";
+  return "past";
+}
+function subjectCdLabel(s) {
+  const st = examDayState(s.date);
+  if (st === "past") return "已考完";
+  if (st === "today") return "今日考試";
+  return "倒數 " + getDaysLeft(s.date) + " 日";
+}
+function cardTimeHtml(s) {
+  if (!yearDatesPublished()) return "時間尚未公布";
+  return s.time || '時間待確認';
+}
+function cardDateHtml(s) {
+  if (!yearDatesPublished()) return "📅 日期尚未公布";
+  const st = examDayState(s.date);
+  if (st === "future") return `📅 ${s.displayDate} · <span class="cd-keep">倒數 ${getDaysLeft(s.date)} 日</span>`;
+  return `📅 ${s.displayDate} · <span class="cd-keep">${st === "today" ? "今日考試" : "已考完"}</span>`;
+}
+function modalDateHtml(subject) {
+  const badge = t => `<span style="color:#1f2937;font-weight:800;font-size:1.15rem;background:#fef9c3;padding:0.2rem 0.6rem;border-radius:8px;">${t}</span>`;
+  if (!yearDatesPublished()) return `尚未公布 · ${badge("日期尚未公布")}`;
+  const st = examDayState(subject.date);
+  if (st === "future") return `${subject.displayDate} · ${badge("倒數 " + getDaysLeft(subject.date) + " 日")}`;
+  return `${subject.displayDate} · ${badge(st === "today" ? "今日考試" : "已考完")}`;
+}
+
+// ---------- 開始畫面 ----------
+let stMode = "menu"; // menu | login | reg1 | reg2 | profile | edit
+let stMsg = null;
+let stDraft = { name: "", pw: "", pw2: "", grade: null, subjects: [] };
+let stPendingAdopt = "";
+
+function startScreenVisible() {
+  const el = document.getElementById("startScreen");
+  return el && !el.hidden;
+}
+function showStartScreen(mode) {
+  stMode = mode || "menu";
+  stMsg = null;
+  if (document.getElementById("modalOverlay").classList.contains("show")) closeModal();
+  renderStartScreen();
+  const el = document.getElementById("startScreen");
+  el.hidden = false;
+  el.scrollTop = 0;
+  document.body.style.overflow = "hidden";
+}
+function hideStartScreen() {
+  const el = document.getElementById("startScreen");
+  el.hidden = true;
+  el.innerHTML = "";
+  document.body.style.overflow = "";
+  if (typeof positionTabs === "function") positionTabs();
+}
+function stSetMsg(text, ok) {
+  stMsg = { text, ok };
+  const el = document.getElementById("stMsg");
+  if (el) { el.textContent = text; el.className = "fr-msg " + (ok ? "ok" : "err"); }
+}
+function stGo(mode) { stMode = mode; stMsg = null; renderStartScreen(); document.getElementById("startScreen").scrollTop = 0; }
+
+function stGradeButtons() {
+  let h = '<div class="st-grades">';
+  for (let g = 1; g <= 6; g++) h += `<button type="button" class="${stDraft.grade === g ? "on" : ""}" onclick="stPickGrade(${g})" aria-pressed="${stDraft.grade === g}">${FORM_NAMES[g]}</button>`;
+  return h + '</div>';
+}
+function stSubjectButtons() {
+  return '<div class="st-subs">' + SUBJECTS.map(s => {
+    const on = stDraft.subjects.includes(s.id);
+    return `<button type="button" class="${on ? "on" : ""}" onclick="stToggleSubject('${s.id}')" aria-pressed="${on}">${escHtml(s.name)}</button>`;
+  }).join("") + '</div>';
+}
+function stYearPreview() {
+  if (!stDraft.grade) return "";
+  const y = dseYearForForm(stDraft.grade);
+  const pub = !!(YEAR_INFO[y] && YEAR_INFO[y].published);
+  return `你係${FORM_NAMES[stDraft.grade]}，會考 <strong>${y} DSE</strong>。` + (pub ? "會用 HKEAA 官方考試日期計倒數。" : y + " DSE 考試時間表 HKEAA 仲未公布，所以暫時唔會顯示考試日期同倒數。");
+}
+function stPickGrade(g) { stDraft.grade = g; stRefreshProfileBits(); }
+function stToggleSubject(id) {
+  const i = stDraft.subjects.indexOf(id);
+  if (i >= 0) stDraft.subjects.splice(i, 1); else stDraft.subjects.push(id);
+  stRefreshProfileBits();
+}
+function stRefreshProfileBits() {
+  // 只更新揀咗嘅樣，唔重繪輸入框
+  const gs = document.querySelectorAll("#startScreen .st-grades button");
+  gs.forEach((b, i) => { const on = stDraft.grade === i + 1; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); });
+  document.querySelectorAll("#startScreen .st-subs button").forEach((b, i) => { const on = stDraft.subjects.includes(SUBJECTS[i].id); b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); });
+  const y = document.getElementById("stYear");
+  if (y) y.innerHTML = stYearPreview();
+}
+function stProfileFields() {
+  return `<span class="st-label">你而家讀幾年級？</span>${stGradeButtons()}
+    <div class="st-year" id="stYear">${stYearPreview()}</div>
+    <span class="st-label">你讀咩科？（可以揀多過一科）</span>${stSubjectButtons()}
+    <p class="st-hint">已揀 ${stDraft.subjects.length} 科。之後可以喺「👥 好友」頁改年級同科目。</p>`;
+}
+
+function renderStartScreen() {
+  const el = document.getElementById("startScreen");
+  const msg = `<div id="stMsg" class="fr-msg ${stMsg ? (stMsg.ok ? "ok" : "err") : ""}">${stMsg ? escHtml(stMsg.text) : ""}</div>`;
+  let card = "";
+  if (stMode === "menu") {
+    card = `<h2>開始</h2>
+      <button type="button" class="st-choice login" onclick="stGo('login')"><span class="st-num">1</span><span>登入</span><span class="st-arrow">›</span></button>
+      <button type="button" class="st-choice reg" onclick="stDraft={name:'',pw:'',pw2:'',grade:null,subjects:[]};stGo('reg1')"><span class="st-num">2</span><span>註冊</span><span class="st-arrow">›</span></button>
+      <p class="st-hint">帳戶、進度同好友只會儲存喺呢部機嘅瀏覽器。</p>`;
+  } else if (stMode === "login") {
+    card = `<button type="button" class="st-back" onclick="stGo('menu')">← 返回</button><h2>1 登入</h2>
+      <form onsubmit="event.preventDefault(); stLogin();">
+        <label class="fr-field">顯示名稱<input id="stName" class="fr-input" maxlength="20" autocomplete="username"></label>
+        <label class="fr-field">密碼<input id="stPw" class="fr-input" type="password" autocomplete="current-password"></label>
+        <button type="submit" class="fr-btn" style="width:100%;min-height:48px;">登入</button>
+      </form>${msg}
+      <p class="st-hint">未有帳戶？<a href="#" onclick="event.preventDefault();stDraft={name:'',pw:'',pw2:'',grade:null,subjects:[]};stGo('reg1')">去註冊</a></p>`;
+  } else if (stMode === "reg1") {
+    card = `<button type="button" class="st-back" onclick="stGo('menu')">← 返回</button><h2>2 註冊（第 1 步，共 2 步）</h2>
+      <form onsubmit="event.preventDefault(); stRegNext();">
+        <label class="fr-field">顯示名稱<input id="stName" class="fr-input" maxlength="20" autocomplete="username" value="${escHtml(stDraft.name)}" placeholder="例如：Lucas"></label>
+        <label class="fr-field">密碼（最少 4 個字元）<input id="stPw" class="fr-input" type="password" autocomplete="new-password" value="${escHtml(stDraft.pw)}"></label>
+        <label class="fr-field">再輸入一次密碼<input id="stPw2" class="fr-input" type="password" autocomplete="new-password" value="${escHtml(stDraft.pw2)}"></label>
+        <button type="submit" class="fr-btn" style="width:100%;min-height:48px;">下一步：年級同科目 ›</button>
+      </form>${msg}`;
+  } else if (stMode === "reg2") {
+    card = `<button type="button" class="st-back" onclick="stSaveRegInputs();stGo('reg1')">← 返回第 1 步</button><h2>2 註冊（第 2 步，共 2 步）</h2>
+      ${stProfileFields()}${msg}
+      <div class="st-actions"><button type="button" class="fr-btn" onclick="stFinishRegister()">完成註冊</button></div>`;
+  } else if (stMode === "profile" || stMode === "edit") {
+    const u = currentAccount();
+    const edit = stMode === "edit";
+    card = (edit ? `<button type="button" class="st-back" onclick="hideStartScreen()">← 取消</button>` : "") +
+      `<h2>${edit ? "改年級同科目" : "設定年級同科目"}</h2>
+      <p class="st-hint" style="margin-top:0;">${escHtml(u ? u.name : "")}，${edit ? "改咗年級之後，DSE 年份同倒數會重新計。" : "請揀你嘅年級同科目，之後就只會顯示你讀嘅科目。你之前嘅進度唔會刪除。"}${stPendingAdopt}</p>
+      ${stProfileFields()}${msg}
+      <div class="st-actions"><button type="button" class="fr-btn" onclick="stSaveProfile()">儲存</button></div>
+      ${edit ? "" : '<div class="st-actions"><button type="button" class="fr-btn secondary" onclick="frLogout()">登出</button></div>'}`;
+  }
+  el.innerHTML = `<div class="st-wrap"><div class="st-brand"><h1>📚 SCL study check</h1><p>個人溫習進度追蹤</p></div><div class="st-card">${card}</div><div class="st-foot">進度、帳戶同好友會自動儲存在你部機，唔會上傳</div></div>`;
+}
+
+function stSaveRegInputs() {
+  const n = document.getElementById("stName");
+  if (!n) return;
+  stDraft.name = n.value || "";
+  stDraft.pw = document.getElementById("stPw").value || "";
+  stDraft.pw2 = document.getElementById("stPw2").value || "";
+}
+function stRegNext() {
+  stSaveRegInputs();
+  const name = stDraft.name.trim().replace(/\s+/g, " ");
+  if (!name) return stSetMsg("請輸入顯示名稱", false);
+  if (name.length > 20) return stSetMsg("名稱最多 20 個字", false);
+  if (stDraft.pw.length < 4) return stSetMsg("密碼最少 4 個字元", false);
+  if (stDraft.pw !== stDraft.pw2) return stSetMsg("兩次輸入嘅密碼唔同", false);
+  if (findAccountByName(name)) return stSetMsg("呢個名稱已經有人註冊，請登入或者轉另一個名", false);
+  stGo("reg2");
+}
+function stCheckProfile() {
+  if (!stDraft.grade) { stSetMsg("請揀你讀緊幾年級", false); return false; }
+  if (!stDraft.subjects.length) { stSetMsg("請最少揀一科", false); return false; }
+  return true;
+}
+async function stFinishRegister() {
+  const name = stDraft.name.trim().replace(/\s+/g, " ");
+  const pw = stDraft.pw;
+  if (!name || pw.length < 4 || pw !== stDraft.pw2) { stGo("reg1"); return; }
+  if (findAccountByName(name)) { stGo("reg1"); stSetMsg("呢個名稱已經有人註冊，請登入或者轉另一個名", false); return; }
+  if (!stCheckProfile()) return;
+  const salt = randomSalt();
+  const hash = await hashPassword(pw, salt);
+  const db = loadAccounts();
+  const id = "u" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+  const subjects = SUBJECTS.filter(s => stDraft.subjects.includes(s.id)).map(s => s.id);
+  const u = { id, name, salt, hash, createdAt: new Date().toISOString(), friends: [], snaps: [], adopted: false, grade: stDraft.grade, subjects, dseYear: dseYearForForm(stDraft.grade) };
+  let copied = false;
+  try {
+    stopTimerBeforeSwitch();
+    copied = adoptGuestProgressIfNeeded(u);
+    db.users[id] = u;
+    saveAccounts(db);
+    localStorage.setItem(SESSION_KEY, id);
+  } catch (e) { return stSetMsg("儲存失敗，請確認瀏覽器允許本地儲存", false); }
+  stDraft = { name: "", pw: "", pw2: "", grade: null, subjects: [] };
+  frMsg = { text: "註冊成功，已登入" + (copied ? "。之前嘅訪客進度已經帶入你嘅帳戶。" : "。"), ok: true };
+  hideStartScreen();
+  goSubjectsTab();
+  afterAccountSwitch();
+}
+async function stLogin() {
+  const name = (document.getElementById("stName").value || "").trim();
+  const pw = document.getElementById("stPw").value || "";
+  const u0 = findAccountByName(name);
+  if (!u0) return stSetMsg("搵唔到呢個帳戶，請先註冊", false);
+  const hash = await hashPassword(pw, u0.salt);
+  if (hash !== u0.hash) return stSetMsg("密碼唔啱", false);
+  let copied = false;
+  try {
+    stopTimerBeforeSwitch();
+    const db = loadAccounts();
+    const u = db.users[u0.id];
+    copied = adoptGuestProgressIfNeeded(u);
+    saveAccounts(db);
+    localStorage.setItem(SESSION_KEY, u.id);
+  } catch (e) { return stSetMsg("儲存失敗，請確認瀏覽器允許本地儲存", false); }
+  frMsg = { text: "已登入" + (copied ? "，訪客進度已經帶入你嘅帳戶。" : "。"), ok: true };
+  const me = currentAccount();
+  if (!accountHasProfile(me)) {
+    stDraft = { name: "", pw: "", pw2: "", grade: me.grade >= 1 && me.grade <= 6 ? me.grade : null, subjects: Array.isArray(me.subjects) ? me.subjects.slice() : [] };
+    stPendingAdopt = copied ? "之前嘅訪客進度已經帶入你嘅帳戶。" : "";
+    showStartScreen("profile");
+    afterAccountSwitch();
+    return;
+  }
+  hideStartScreen();
+  goSubjectsTab();
+  afterAccountSwitch();
+}
+function stSaveProfile() {
+  const me = currentAccount();
+  if (!me) { showStartScreen("menu"); return; }
+  if (!stCheckProfile()) return;
+  try {
+    const db = loadAccounts();
+    const u = db.users[me.id];
+    u.grade = stDraft.grade;
+    u.subjects = SUBJECTS.filter(s => stDraft.subjects.includes(s.id)).map(s => s.id);
+    u.dseYear = dseYearForForm(u.grade);
+    saveAccounts(db);
+  } catch (e) { return stSetMsg("儲存失敗，請確認瀏覽器允許本地儲存", false); }
+  stPendingAdopt = "";
+  hideStartScreen();
+  goSubjectsTab();
+  afterAccountSwitch();
+}
+function stOpenEditProfile() {
+  const me = currentAccount();
+  if (!me) return;
+  stDraft = { name: "", pw: "", pw2: "", grade: me.grade || null, subjects: Array.isArray(me.subjects) ? me.subjects.slice() : [] };
+  showStartScreen("edit");
+}
+function goSubjectsTab() {
+  document.querySelectorAll("nav button").forEach(b => b.classList.toggle("active", b.dataset.view === "subjects"));
+}
+// 開頁或者轉帳戶之後：決定顯示開始畫面定係科目
+function updateGate() {
+  const me = currentAccount();
+  if (!me) { if (stMode !== "login" && stMode !== "reg1" && stMode !== "reg2") stMode = "menu"; if (!startScreenVisible()) showStartScreen("menu"); else renderStartScreen(); return; }
+  if (!accountHasProfile(me)) {
+    if (!(startScreenVisible() && stMode === "profile")) {
+      stDraft = { name: "", pw: "", pw2: "", grade: me.grade >= 1 && me.grade <= 6 ? me.grade : null, subjects: Array.isArray(me.subjects) ? me.subjects.slice() : [] };
+      showStartScreen("profile");
+    }
+    return;
+  }
+  if (startScreenVisible() && stMode !== "edit") hideStartScreen();
+}
+function profileCardHtml(me) {
+  if (!accountHasProfile(me)) return "";
+  const y = dseYearForForm(me.grade);
+  const names = SUBJECTS.filter(s => me.subjects.includes(s.id)).map(s => s.name).join("、");
+  return `<div class="fr-card"><div class="fr-who"><h3 style="margin:0;">🎓 我嘅年級同科目</h3><button type="button" class="fr-btn secondary small" onclick="stOpenEditProfile()">更改</button></div>
+    <div class="prof-line">年級：<strong>${FORM_NAMES[me.grade]}</strong> · DSE 年份：<strong>${y}</strong>${YEAR_INFO[y] && YEAR_INFO[y].published ? "" : "（考試時間表尚未公布）"}</div>
+    <div class="prof-line">科目：${escHtml(names)}</div></div>`;
+}
+
+
+// ===== 開始：所有資料（包括 YEAR_INFO）定義好之後先初始化 =====
+function onboardingBoot() {
+  applyExamYearForAccount();
+  updateCountdown();
+  renderSubjects();
+  if (currentAccount()) refreshMainView();
+  updateFriendsTab();
+  updateGate();
+}
+onboardingBoot();
+</script>
+</body>
+</html>
